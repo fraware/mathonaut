@@ -1,81 +1,44 @@
 # Mathonaut
 
-**[Open Mathonaut on GitHub Pages ↗](https://fraware.github.io/mathonaut/)** · [Universe](https://fraware.github.io/mathonaut/#universe) · [Proof](https://fraware.github.io/mathonaut/#proof) · [Research frontier](https://fraware.github.io/mathonaut/#frontier)
+Mathonaut is a browser-based atlas of mathematics. You can trace connections between subjects, change a mathematical model and inspect the steps of a proof. The first guided example follows a counting problem through Pascal’s triangle to an open question about repeated numbers.
 
-**A mathematical universe you can fly through.**
+[Open Mathonaut](https://fraware.github.io/mathonaut/) · [Subject map](https://fraware.github.io/mathonaut/#universe) · [Contributing](CONTRIBUTING.md) · [Report an issue](https://github.com/fraware/mathonaut/issues/new/choose)
 
-Explore fifteen mathematical worlds in WebGL. The ten starting worlds include a vibrating string, a torus link, a projected hypercube and a graph. Experiments open five more destinations.
+## An example to try
 
-## Navigate the geometry
+How many ways can five coin tosses produce exactly two heads?
 
-- [Fly from category theory to probability](https://fraware.github.io/mathonaut/#connections). Choose **Map tools → References** to inspect the directed MSC entries behind each leg. **Plot route** compares weighted paths with routes using the fewest crossings. **Hop layers** centers the selected subject and makes each spherical radius proportional to the minimum number of links.
-- In **Free flight**, open **Connections** to follow a luminous arc through a model. Each of the 21 connections explains a mathematical relationship between two of the 15 worlds. These are curated teaching choices.
-- [Take apart two proofs of Pascal’s identity](https://fraware.github.io/mathonaut/#dependencies). Remove a step and follow the loss of downstream arguments. Both branches share a starting definition. The experiment tracks available derivations in this diagram only. It is not a formal proof checker.
+1. [Open the path lab](https://fraware.github.io/mathonaut/#path=11000&heads=50). Change `11000` to `10100`. The path changes, but both sequences reach the same endpoint. Its label counts all ten paths that end there.
+2. Select **See the proof**. Six paths end in 0 and four end in 1. Removing that last digit explains why the two numbers above 10 in Pascal’s triangle add up to 10.
+3. [Compare two proofs](https://fraware.github.io/mathonaut/#dependencies). Remove **Split by a bit**. The argument using factorials still works. Now remove **Choose k of n** to see what the two arguments share.
+4. [Find 3003 in Pascal’s triangle](https://fraware.github.io/mathonaut/#frontier). It appears eight times. Singmaster’s conjecture asks whether one fixed bound works for every integer greater than one.
 
-The map aggregates 2,628 directed cross-subject MSC references into 567 undirected pairs. A pair with m references costs 1/√(1 + log₂ m). This heuristic favors frequently linked fields and can favor large subjects. The world graph instead assigns unit cost to every link. A deterministic 3D stress layout fits shortest-path lengths in each graph. Screen distances are approximate. Subtopics blend a spacing pattern with the directions of outgoing references. In the proof diagram, depth follows the longest chain of prerequisites.
+[![Two paths from choosing k of n to Pascal’s identity. The left branch partitions subsets and the right branch counts orderings.](.github/proof.png)](https://fraware.github.io/mathonaut/#dependencies)
 
-## GitHub Pages
+## Explore by subject
 
-The publishing source is `main` → `/docs` under **Settings → Pages → Deploy from a branch**. Edit the site in `docs/` and keep asset URLs relative to the project path. The empty `.nojekyll` file keeps the static files unchanged.
+The [subject map](https://fraware.github.io/mathonaut/#universe) groups 6,603 entries from the project’s MSC2020 dataset into 63 fields. Use **Search** to find a topic by name or code. On the [route from category theory to probability](https://fraware.github.io/mathonaut/#connections), open **Map tools** and choose **References** to inspect the entries behind each connection.
+
+The map approximates distances along classification links. The 15 interactive models use a separate set of teaching connections. Only the proof view shows logical dependencies, and its two arguments are hand-authored. See [how the diagrams work](METHODS.md) for the assumptions, limits and sources.
+
+For the 3D models, open **Explore** on the [home screen](https://fraware.github.io/mathonaut/) and choose **Model library** or **Free flight**. WebGL is required for 3D flight. The subject map, path lab and proof remain available without it.
+
+## Contribute
+
+A useful contribution can start with one sentence that confused a learner, a counterexample, or an interaction that was difficult to use. You can [report a mathematical correction](https://github.com/fraware/mathonaut/issues/new?template=mathematics.yml), [report a usability problem](https://github.com/fraware/mathonaut/issues/new?template=experience.yml) or [propose an experiment](https://github.com/fraware/mathonaut/issues/new?template=experiment.yml). No code is required.
+
+The [contributor guide](CONTRIBUTING.md) covers local setup, tests, review and where to make changes.
 
 ## Run locally
 
-Serve the `docs` directory with Python 3 and visit http://localhost:8000.
+From the repository root, start a local server with Python 3.
 
 ```sh
-python3 -m http.server 8000 --directory docs
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-With Node.js 20 or later, run the checks and generate a clean static release.
+Open [localhost on port 8000](http://127.0.0.1:8000/). The site needs no build step, API keys or package installation. GitHub Pages serves [docs](docs/) from the main branch.
 
-```sh
-node tests/check.mjs
-node tests/journey.cjs
-node tests/voyage.cjs
-node tests/relations.cjs
-node tools/build.mjs
-```
+## License and attribution
 
-The optional build copies `docs/` into `dist/` for local verification. GitHub Pages serves `docs/` directly. No package install, API keys or database are needed. Three.js r160 is vendored with its MIT notice. The original sky texture is archived and no longer loaded. The optional generator in tools emits raw 4096 by 2048 RGB pixels on stdout.
-
-## First flight
-
-Choose **Explore → Free flight**. Drag the sky to turn, use WASD to move, Q/E to descend or rise and Z/X to roll. Space brakes. Select a world for an assisted approach and steer to interrupt it. Drag a nearby form or use the slider. Use **Explore → Flight atlas** to recover your bearings. The flight atlas remembers visits, discoveries, the current word and the coin bias in browser-local storage. If storage is blocked, progress lasts for the session.
-
-| Experiment | Passage |
-|---|---|
-| Pluck the String at 50% | Overtones, a family of normalized 1 to 3 Lissajous curves |
-| Set the Bloom to 120° | The Trinity, a one-object category with three rotations |
-| Rotate the Fold by 90° | The Lantern, distance layers in the four-dimensional cube graph |
-| Build a four-bit word with two ones in Path lab | Pascal, a triangle of path counts |
-| Predict the number of five-bit words with two ones | The Rain, a binomial distribution |
-
-## Follow one word
-
-Choose **Explore → Path lab**. Flip bits to follow a path on Pascal’s triangle. Every 1 increases the distance from the zero vertex by one edge. The highlighted endpoint counts **all** words with that weight. Adjust the probability of heads to see the bars change while the counts stay fixed. For independent tosses with the same head probability, each word of weight k has probability pᵏ(1−p)ⁿ⁻ᵏ. Bars represent exact binomial probabilities up to floating-point rounding. Falling lights are illustrative.
-
-The 2D experiment also works when WebGL is unavailable. The 3D journey requires WebGL. The flight atlas shows which discoveries lead to other worlds.
-
-The passage settings are designed discovery prompts. The scenery and travel distances are illustrative. The string uses 12 modes and slow visual motion. The Horizon integrates a sample orbit without gravitational lensing. The fallback video is an accelerated, scored demonstration.
-
-## Development
-
-The independent counting model and interactive diagram live in docs/paths.js. Edit docs/atlas.js for world geometry, sound and navigation. The interface uses docs/index.html, docs/interface.js and docs/interface.css alongside the model and map styles. The automated checks cover static assets, binary words, binomial normalization, discovery and storage behavior, graph degrees, rotation norms and Fourier coefficients against quadrature. Test camera controls, audio and discovery paths manually in a WebGL-enabled browser before release.
-
-For the optional browser checks, install Python Playwright and its Chromium browser, start the local server on port 8000, then run `python3 tests/navigation.py`. The checks require WebGL and test two viewport sizes.
-
-Use `#paths` to open the lab directly or `#path=1100&heads=50` to load a specific experiment. The link encodes only bits and the heads percentage. It does not grant site access.
-
-## From the universe to a proof
-
-Choose **Start on the map** or open `#universe`. Drag to orbit, scroll or use the arrow keys to move between stages. The index searches the MSC2020 hierarchy and lets you follow classification references. These references indicate subject relationships. They do not encode proof dependencies. Each field has a single marker sized by its entry count.
-
-The first complete route connects 05A10 and 11B65. Choose an interior cell in rows 2 through 8, split words by any position, and select one word to see how deleting its distinguished bit gives a reversible map. **Proof tools → Full proof** gives the argument for arbitrary rows. Open `#proof` directly to reuse the current path lab count where possible.
-
-In **Open question**, inspect all appearances of an integer from 2 through 999999. Open `#frontier` for 3003. The search uses BigInt comparison, monotonicity in each column, and reflection, counting central entries once. This solves each finite query. Singmaster's conjecture concerns a bound independent of the query. The [interior theorem](https://arxiv.org/abs/2106.03335) and [representation-theory preprint](https://arxiv.org/abs/2610.00572) address different aspects of the problem.
-
-Run `node tests/voyage.cjs` to validate references, every displayed split and an independent Pascal-recurrence check of all target values through 3003. The scale explorer uses Canvas 2D with perspective projection. The original 15-world free-flight engine uses WebGL.
-
-### Classification data
-
-[MSC2020](https://msc2020.org/) © 2020 Mathematical Reviews and zbMATH, CC BY-NC-SA. The separate docs/msc.json dataset retains those terms. It contains simplified titles, editorial short field names and extracted references from MSC_2020.tex. The original file SHA-256 is recorded in the dataset. These terms apply to the classification data. No endorsement is implied.
+The [MIT license](LICENSE) covers Mathonaut’s original code only. The classification dataset, third-party library and media have separate terms. Check [Notices](NOTICES.md) before reusing them. [Citation metadata](CITATION.cff) is available for the software.

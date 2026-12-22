@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use Mathonaut in research or teaching, cite the software and identify the commit you used. Cite MSC2020 separately when using the classification data."
+title: Mathonaut
+type: software
+authors:
+  - name: Mathonaut contributors
+repository-code: "https://github.com/fraware/mathonaut"
+url: "https://fraware.github.io/mathonaut/"
+abstract: "Interactive mathematics atlas with subject maps, three-dimensional models, and a worked example connecting path counting, Pascal’s identity, and Singmaster’s conjecture."
+keywords:
+  - mathematics
+  - mathematical visualization
+  - mathematics education
+  - combinatorics
+  - proof visualization

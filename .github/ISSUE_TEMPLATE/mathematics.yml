@@ -1,0 +1,22 @@
+name: Mathematical correction
+description: Flag an incorrect statement, calculation, reference or diagram.
+body:
+  - type: textarea
+    id: location
+    attributes:
+      label: Where did you see the claim?
+      description: Include a link, MSC code, model name or exact sentence.
+    validations:
+      required: true
+  - type: textarea
+    id: reasoning
+    attributes:
+      label: What seems incorrect or incomplete?
+      description: A small example or a question about a missing assumption is welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Suggested correction or source
+      description: If available, include a calculation, reference or counterexample.

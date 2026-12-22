@@ -1,0 +1,22 @@
+name: Learning activity or model proposal
+description: Suggest an experiment, explanation or connection between topics.
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What question should a learner be able to answer?
+      description: Mention any background knowledge the activity assumes.
+    validations:
+      required: true
+  - type: textarea
+    id: interaction
+    attributes:
+      label: What would the learner change and observe?
+      description: A short description, worked example or sketch is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: How could we check the result?
+      description: Suggest a test case, limiting case, source or possible misconception.
