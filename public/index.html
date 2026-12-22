@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
+  <title>Mathonaut · Explore mathematics in 3D</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <meta
+    name="description"
+    content="Fly through 13 mathematical worlds. Pluck a string, rotate a hypercube and discover hidden paths through symmetry, sound and geometry."
+  /><link rel="stylesheet" href="./atlas.css" />
+  <canvas
+    id="sky"
+    aria-label="Three dimensional mathematical universe. Select Worlds to navigate by keyboard."
+  ></canvas>
+  <div id="v"></div>
+  <div id="hud">
+    <header>
+      <div class="logo">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#f8eaca">
+          <circle cx="20" cy="20" r="13" />
+          <ellipse
+            cx="20"
+            cy="20"
+            rx="19"
+            ry="6"
+            transform="rotate(-42 20 20)"
+          />
+          <path d="M20 3V37M3 20H37" />
+          <circle cx="20" cy="20" r="2" fill="#fff" /></svg
+        >Mathonaut
+      </div>
+      <div class="row">
+        <button id="skybtn" hidden>← Sky</button
+        ><button id="sound">Sound off</button><button id="pause">Pause</button
+        ><button id="worlds">Worlds</button
+        ><button id="help" aria-label="Navigation help">?</button
+        ><button
+          id="clean"
+          title="Hide controls (H)"
+          aria-label="Hide controls"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <path d="M1 12Q12 -4 23 12Q12 28 1 12Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg></button
+        ><button id="full" aria-label="Full screen">Full screen</button>
+      </div>
+    </header>
+    <div id="views"></div>
+    <div id="mobile">
+      <button id="up" aria-label="Go forward">+</button
+      ><button id="down" aria-label="Go back">−</button>
+    </div>
+    <div id="home">
+      <div class="row">
+        <button class="primary" id="free6">Free flight ↗</button
+        ><button id="launch">Throughline</button
+        ><button id="start">Pluck a string</button
+        ><button id="tour">Guided flight</button>
+      </div>
+      <div id="tip">
+        Drag to look around　 ·　 Scroll or use W A S D to fly　 ·　 Select a
+        world
+      </div>
+      <div id="tip2">Drag to look around · Tap a world to enter</div>
+    </div>
+    <div id="pilot6" hidden>
+      <div id="labels6"></div>
+      <div id="pointer6">➤</div>
+      <div id="hint6">Drag sky to look　·　Drag a nearby form to change it</div>
+      <div id="dash6">
+        <div>
+          <div id="field6" class="cap"></div>
+          <div id="name6"></div>
+          <div id="distance6"></div>
+          <div class="row">
+            <button id="count6"></button><button id="aim6">Approach</button>
+          </div>
+        </div>
+        <section>
+          <label id="value6" for="shape6"></label
+          ><input id="shape6" type="range" />
+          <div id="message6"></div>
+          <div class="row">
+            <button id="snap6" hidden></button><button id="learn6"></button
+            ><button class="primary" id="branch6"></button>
+          </div>
+        </section>
+      </div>
+      <div id="drive6">
+        <button id="forward6" aria-label="Thrust forward">▲</button
+        ><button id="back6" aria-label="Reverse">▼</button>
+      </div>
+    </div>
+    <div id="bridge" hidden>
+      <div id="steer">Drag to steer　 ·　 Right-drag to look　 ·　 W / S</div>
+      <div>
+        <div id="routeField" class="cap"></div>
+        <div id="routeName"></div>
+        <div id="ahead"></div>
+        <div id="rail"><div id="track"></div></div>
+        <div class="row">
+          <button id="inspect" class="primary">Explore</button
+          ><button id="align">Recenter</button>
+        </div>
+      </div>
+      <div id="console">
+        <label for="rate">Flight speed <span id="pace"></span></label
+        ><input id="rate" type="range" min="-2" max="3" step=".1" /><label
+          for="morph"
+          id="param"
+        ></label
+        ><input type="range" id="morph" />
+      </div>
+    </div>
+    <div id="transition" hidden>
+      <span class="cap" id="transCap"></span>
+      <div id="transName"></div>
+      <progress id="progress" max="1"></progress>
+    </div>
+    <div id="jumps" hidden></div>
+    <div id="controls" hidden>
+      <div id="intro">
+        <div class="cap" id="area"></div>
+        <h1 id="question"></h1>
+        <div id="cue"></div>
+        <div class="row">
+          <button id="dive" class="primary"></button
+          ><button id="release6">Free flight</button
+          ><button id="continue">On rails</button><button id="next"></button
+          ><button id="why">Why?</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="between">
+          <label id="variable" for="slider"></label
+          ><output id="value" for="slider"></output>
+        </div>
+        <input type="range" id="slider" />
+        <div id="out" aria-live="polite"></div>
+        <div id="extra">
+          <button hidden id="soundplay"></button
+          ><button hidden id="preset"></button><button id="act"></button
+          ><button id="swap"></button>
+        </div>
+        <div id="task"></div>
+        <div id="path" hidden>
+          <div class="between">
+            <label for="scrub">Flight position</label><output id="dist"></output
+            ><button
+              hidden
+              id="replay"
+              style="padding: 3px 11px; font-size: 12px"
+            >
+              Replay ray
+            </button>
+          </div>
+          <input type="range" id="scrub" min="0" max="1000" />
+        </div>
+      </div>
+    </div>
+  </div>
+  <button id="returnUI">Show controls</button>
+  <dialog id="modal">
+    <div class="between">
+      <h2 id="title"></h2>
+      <button id="close">Close</button>
+    </div>
+    <div id="text"></div>
+    <div id="items"></div>
+  </dialog>
+  <section id="error" hidden>
+    <h1>Mathonaut</h1>
+    <p>
+      Interactive flight needs WebGL. Enable graphics acceleration or watch this
+      short flight with a musical soundtrack.
+    </p>
+    <video
+      controls
+      playsinline
+      preload="none"
+      src="./flight.mp4"
+      aria-label="Flight from the String through Overtones"
+    ></video>
+  </section>
+  <script src="./vendor/three.min.js"></script>
+  <script src="./atlas.js"></script>
+</html>
