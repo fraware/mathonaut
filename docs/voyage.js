@@ -42,9 +42,15 @@ if (typeof document !== "undefined")
       box = el("voyage"),
       cv = el("cosmos"),
       ctx = cv.getContext("2d");
-    const stages = ["Universe", "Field", "Triangle", "Proof", "Frontier"],
-      gold = "#ffcf80",
-      ice = "#74eaff",
+    const stages = [
+        "Subject map",
+        "Field",
+        "Triangle",
+        "Proof",
+        "Open question",
+      ],
+      gold = "#ecd7ad",
+      ice = "#91b6d6",
       lilac = "#c2a0ff";
     let index,
       records,
@@ -97,17 +103,17 @@ if (typeof document !== "undefined")
       major(id) ? index.labels[id.slice(0, 2)] : records[id][0];
     const short = (s, m = 23) => (s.length > m ? s.slice(0, m - 1) + "…" : s);
     const tint = [
-      "#8dadff",
-      "#77e4f9",
-      "#c699ff",
-      "#ffa99d",
-      "#83eac1",
-      "#ffda95",
+      "#9ab7d0",
+      "#adc4dd",
+      "#8aa9c6",
+      "#bed1df",
+      "#94b4cc",
+      "#9ebcd6",
     ];
     let seed = 197;
     const rnd = () =>
       (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-    const dust = Array.from({ length: 990 }, () => [
+    const dust = Array.from({ length: 135 }, () => [
       rnd() * tau,
       0.05 + rnd(),
       rnd(),
@@ -153,7 +159,7 @@ if (typeof document !== "undefined")
     }
     function text(x, y, t, col, size = 13, a = 1, font = "system-ui") {
       ctx.globalAlpha = a;
-      ctx.font = "500 " + size + "px " + font;
+      ctx.font = "500 " + Math.min(size, 15) + "px system-ui";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = col;
@@ -185,7 +191,7 @@ if (typeof document !== "undefined")
         cv.height = Math.round(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      const top = height < 540 ? 42 : width <= 850 ? 127 : 104,
+      const top = height < 540 ? 52 : width <= 850 ? 110 : 104,
         bottom = el("deck").offsetTop - 8;
       cx = width / 2;
       cy = (top + bottom) / 2;
@@ -219,11 +225,7 @@ if (typeof document !== "undefined")
         id,
         p: points[j].slice(),
         color: tint[j % 6],
-        stars: Array.from({ length: graph.counts.get(id) }, (_, l) => [
-          l * 2.4,
-          0.15 + Math.sqrt(rnd()),
-          rnd() - 0.5,
-        ]),
+        entries: graph.counts.get(id),
       }));
       updatePoints();
     }
@@ -398,17 +400,18 @@ if (typeof document !== "undefined")
         const [x, y, d] = f.q,
           hot = f === focus,
           col = hot || route.includes(f.id) ? gold : f.color;
-        const r = (hot ? 30 : 14) * d * Math.min(1.3, radius / 165);
-        halo(x, y, r * 2.2, col, u * 0.7);
-        ctx.fillStyle = col;
-        for (let [a, l, b] of f.stars) {
-          const t = a + clock * 0.036 + l * 2.5;
-          const dx = r * l * Math.cos(t),
-            dy = r * l * Math.sin(t) * 0.43 + b * 3;
-          ctx.globalAlpha = u * (0.4 + l * 0.47);
-          ctx.fillRect(x + dx, y + dy, 1.1 * d, 1.1 * d);
+        const r = (2 + Math.sqrt(f.entries) * 0.27) * d;
+        const active = hot || route.includes(f.id);
+        halo(x, y, r * (active ? 6 : 3), col, u * (active ? 0.52 : 0.29));
+        dot(x, y, r, col, u * (active ? 1 : 0.73));
+        if (active) {
+          ctx.beginPath();
+          ctx.arc(x, y, r + 4, 0, tau);
+          ctx.strokeStyle = gold;
+          ctx.lineWidth = 1;
+          ctx.globalAlpha = u * 0.85;
+          ctx.stroke();
         }
-        dot(x, y, hot ? 4 : 2.1 * d, "#fff8df", u);
         pick(x, y, Math.max(11, 14 * d), () => selectStar(f.id));
       }
       for (const f of new Set([
@@ -440,23 +443,18 @@ if (typeof document !== "undefined")
           hot ? gold : "#e4eeff",
           hot ? 16 : 12,
           u,
-          hot ? "Georgia" : "system-ui",
+          "system-ui",
         );
         pick(x, y + 17, 14, () => selectStar(f.id));
       }
     }
     function drawField(u) {
-      let used = [];
+      let used = [[cx, cy]];
       halo(cx, cy, 134, gold, 0.34 * u);
-      for (let i = 0; i < 120; i++) {
-        const a = i * 2.4 + clock * 0.2,
-          r = 23 + 13 * Math.cos(i * 0.52);
-        dot(cx + r * Math.cos(a), cy + r * Math.sin(a), 1.2, gold, 0.68 * u);
-      }
-      text(cx, cy, selected, gold, 15, u);
+      dot(cx, cy, 6, gold, u);
       const pts = scenePoints.map((f) => ({
         ...f,
-        q: locate(f.p, width < 600 ? 0.76 : 1),
+        q: locate(f.p, width < 600 ? 0.92 : 1),
       }));
       for (let {
         id,
@@ -468,22 +466,17 @@ if (typeof document !== "undefined")
         dot(x, y, 3.8 * d, "#e3faff", u);
         pick(x, y, 16, () => chooseTopic(id));
         if (
+          x < 55 ||
+          x > width - 55 ||
           used.some(
             ([a, b]) =>
-              Math.abs(a - x) < (width < 630 ? 52 : 126) &&
+              Math.abs(a - x) < (width < 630 ? 98 : 160) &&
               Math.abs(b - y) < 32,
           )
         )
           continue;
         used.push([x, y]);
-        text(
-          x,
-          y + 15,
-          width < 660 ? id : id + " · " + short(label(id), 17),
-          col,
-          12,
-          u,
-        );
+        text(x, y + 15, short(label(id), width < 660 ? 15 : 24), col, 12, u);
       }
     }
     function node(d, j) {
@@ -637,7 +630,7 @@ if (typeof document !== "undefined")
           ctx.lineWidth = 1;
           ctx.stroke();
         }
-        for (let j = 0; j < 140; j++) {
+        for (let j = 0; j < 24; j++) {
           const t = j * 2.39996 + clock * 0.12 * (b ? 1 : -1),
             r = orbit * (0.9 + 0.105 * Math.cos(j * 0.88 + clock * 0.49));
           dot(
@@ -670,7 +663,7 @@ if (typeof document !== "undefined")
           lastPositions.set(w, [xx, yy]);
           if (phase < 1) line(ox, oy, xx, yy, colour, 0.38 * (1 - phase) * u);
           let active = w === focusWord;
-          const size = Math.min(dx / (n * 0.71 + 1), dy * 0.57, 21);
+          const size = Math.min(dx / (n * 0.71 + 1), dy * 0.57, 15);
           if (active) {
             halo(xx, yy, dx * 0.75, colour, u);
             const x0 = xx + (bit - (n - 1) / 2) * size * 0.66,
@@ -704,7 +697,7 @@ if (typeof document !== "undefined")
                 j === bit ? colour : w[j] === "1" ? "#ffffff" : "#8299ba",
                 size,
                 u,
-                "monospace",
+                "system-ui",
               );
             }
           pick(xx, yy, Math.min(dx, dy) * 0.51, () => {
@@ -720,7 +713,7 @@ if (typeof document !== "undefined")
           colour,
           small ? 14 : 18,
           u,
-          "Georgia",
+          "system-ui",
         );
       });
     }
@@ -747,7 +740,15 @@ if (typeof document !== "undefined")
         ctx.stroke();
       }
       halo(cx, cy, outer * 0.73, lilac, 0.57 * u);
-      text(cx, cy - 8, target, gold, Math.min(36, outer * 0.29), u, "Georgia");
+      text(
+        cx,
+        cy - 8,
+        target,
+        gold,
+        Math.min(36, outer * 0.29),
+        u,
+        "system-ui",
+      );
       text(
         cx,
         cy + 18,
@@ -922,17 +923,23 @@ if (typeof document !== "undefined")
         title = el("vTitle"),
         body = el("vText"),
         note = el("skyNote");
-      Array.from(el("stops").children).forEach((b, j) =>
-        b.setAttribute("aria-current", String(j === stage)),
-      );
+      el("stops").value = String(stage);
+      el("vMore").textContent = auto
+        ? "Stop tour"
+        : ["Map tools", "Field tools", "Tools", "Proof tools", "Find a number"][
+            stage
+          ];
+      el("vBack").hidden = stage === 0;
       el("vAuto").textContent = auto ? "Stop" : "Tour";
       el("vBack").disabled = stage === 0;
+      el("vExit").textContent =
+        el("home").hidden && el("error").hidden ? "← Back" : "← Home";
       el("vNext").textContent = [
-        "Enter field",
-        "Fly to Pascal",
-        "Enter proof",
-        "Follow " + C(n, k),
-        "Back to stars",
+        "Explore field →",
+        "Pascal’s triangle →",
+        "See the proof →",
+        "Find " + C(n, k) + " →",
+        "Return to map",
       ][stage];
       el("vInfo").textContent = [
         "Sources",
@@ -947,21 +954,21 @@ if (typeof document !== "undefined")
       if (stage === 0) {
         const id = field(selected),
           count = graph.adj.get(id).length;
-        cap.textContent = "MSC2020   /   63 subjects   ·   567 links";
+        cap.textContent = "Mathonaut   /   63 fields of mathematics";
         title.textContent = label(id);
         body.textContent =
           route.length > 1 && !shell
-            ? "Gold traces the weighted route. Open References to see the entries behind each crossing."
+            ? "The highlighted route connects fields through published cross-references. Open Map tools → References for the entries behind each link."
             : shell
               ? "Each spherical layer is one more link from " +
                 label(flight === null ? id : route[0]) +
                 ". Drag to see depth."
               : count +
-                " subjects link directly to this field. Select a star to light its neighbors. Select it again to enter.";
+                " other fields connect here. Explore the branches of this subject, then count paths in Pascal’s triangle.";
         note.textContent =
           route.length > 1
             ? ""
-            : "Drag to orbit  ·  Scroll to fly  ·  Gold marks your position";
+            : "Drag to rotate the map. Select a point to see its connections.";
         control("Plot route", planner);
         control(
           shell ? "Global map" : "Hop layers",
@@ -1010,11 +1017,11 @@ if (typeof document !== "undefined")
         title.textContent = short(label(selected), 55);
         body.textContent =
           field(selected) === "05-XX" || selected === "11B65"
-            ? "One family of numbers connects counting and number theory. Follow 05A10 into Pascal’s triangle."
-            : "Explore the local topics or change course to the worked proof in combinatorics (05A10).";
+            ? "How many paths lead to the same point? Pascal’s triangle counts them. Continue to see how the counts grow."
+            : "Explore this field, or switch to the counting example in Pascal’s triangle for the next three steps.";
         note.textContent = kids.length
-          ? "Select a branch to go deeper. Details lists every topic."
-          : "Select a reference to cross fields. References indicate related reading.";
+          ? "Select a topic, or open Field tools → Details for the full list."
+          : "Select a linked topic to follow a reference.";
         const destinations = {
           "05": [6, "The Fold"],
           11: [13, "Pascal"],
@@ -1041,16 +1048,16 @@ if (typeof document !== "undefined")
         if (selected === "05A10")
           control("11B65 ↗", () => chooseTopic("11B65"));
       } else if (stage === 2) {
-        cap.textContent = "05A10   /   Counting paths";
+        cap.textContent = "Mathonaut   /   Counting paths";
         title.textContent = "Why does " + C(n, k) + " appear here?";
         body.textContent =
           "Pick " +
           k +
           " positions out of " +
           n +
-          ". Each word of zeros and ones marks a choice. The two parents count the ways to arrive here.";
+          ". Each path has one last step. Add the counts from the two points above to get the total.";
         note.textContent =
-          "Choose an interior number. Tap it again to fly inside.";
+          "Select a number between the edges. Its two parents light up.";
         control("Path lab ↗", () => {
           box.close();
           PathLab.open();
@@ -1069,13 +1076,13 @@ if (typeof document !== "undefined")
         });
         if (depMode) {
           const ways = Relations.evaluate(blocked).get("pascal").ways;
-          cap.textContent = "Pascal’s identity   /   Dependencies";
+          cap.textContent = "Mathonaut   /   Two proofs of Pascal’s identity";
           title.textContent = ways + " of 2 arguments available";
           body.textContent = ways
             ? "Follow the partition on the left or count orderings on the right. Toggle a step to test what depends on it."
             : "Both routes are blocked. The identity still holds. Restore a step to recover an argument.";
           note.textContent =
-            "Select a step to remove or restore it  ·  Red marks a removed step";
+            "Each branch explains why adjacent numbers add to the number below. Select a step to remove or restore it.";
           control("Steps", () => {
             const root = pane(
               "Two proofs of Pascal’s identity",
@@ -1102,7 +1109,7 @@ if (typeof document !== "undefined")
           });
           return;
         }
-        cap.textContent = "Proof   /   Pascal’s identity";
+        cap.textContent = "Mathonaut   /   Pascal’s identity";
         title.textContent =
           C(n, k) + " = " + groups[0].length + " + " + groups[1].length;
         body.textContent = focusWord
@@ -1114,15 +1121,9 @@ if (typeof document !== "undefined")
             ". Insert " +
             focusWord[bit] +
             " there to undo the step."
-          : "Remove bit " +
-            (bit + 1) +
-            ". A zero leaves " +
-            k +
-            " ones. A one leaves " +
-            (k - 1) +
-            ". Every word belongs to exactly one group, and reinserting its bit recovers it.";
+          : `Each path has ${n} steps. Exactly ${k} ${k === 1 ? "is" : "are"} marked 1. At position ${bit + 1}, every path has either 0 or 1. The two groups never overlap, so their counts add up.`;
         note.textContent =
-          "Pick any word to remove a bit. Change the split below.";
+          "Each string of digits represents a path. Select one to remove a digit.";
         for (let i = 0; i < n; i++)
           control(
             String(i + 1),
@@ -1136,7 +1137,7 @@ if (typeof document !== "undefined")
       } else {
         const shown = solutions.filter(([a, b]) => !mirror || b <= a / 2);
         const [a, b] = shown[chosenPair];
-        cap.textContent = "11B65   /   Singmaster’s conjecture";
+        cap.textContent = "Mathonaut   /   Singmaster’s conjecture";
         title.textContent =
           target +
           " appears " +
@@ -1149,9 +1150,9 @@ if (typeof document !== "undefined")
           b +
           " gives " +
           target +
-          ". Is there one bound that works for every integer greater than one?";
+          ". Is there a fixed limit on how many times any number above 1 can appear? This remains open.";
         note.textContent =
-          "Exact search  ·  (row, position), both starting at 0  ·  Try 3003";
+          "Each point marks the same number in Pascal’s triangle. Select one to see its row and position.";
         let input = document.createElement("input");
         input.type = "number";
         input.min = 2;
@@ -1184,6 +1185,7 @@ if (typeof document !== "undefined")
     function pane(title, html) {
       auto = false;
       el("vAuto").textContent = "Tour";
+      if (el("vMore").textContent === "Stop tour") panel();
       el("vPane").hidden = false;
       el("vPane").scrollTop = 0;
       el("vHeading").textContent = title;
@@ -1232,7 +1234,7 @@ if (typeof document !== "undefined")
       if (stage === 0)
         pane(
           "Reading the sky",
-          '<p>Each cluster is one subject. Its stars count classification entries, including branch headings. This is a map of published mathematical subjects. Subjects are linked by 2,628 cross-subject references. A link with m references costs 1/√(1 + log₂ m). The 3D layout approximates weighted shortest distances by minimizing relative errors. Hop layers instead use unweighted graph distance as radius. Projection distorts distances. Only strong, selected or routed links are drawn. Colors are decorative. Proximity does not imply a theorem depends on another.</p><p>MSC2020 © 2020 Mathematical Reviews and zbMATH. Display names simplified and references extracted from the TeX edition. The classification data retain the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA</a> terms. <a href="https://msc2020.org/" target="_blank" rel="noopener">Project and sources ↗</a></p><p>The index navigates every entry. This edition includes one complete proof expedition through 05A10 and 11B65.</p>',
+          '<p>Each cluster is one subject. Larger points represent more classification entries, including branch headings. This is a map of published mathematical subjects. Subjects are linked by 2,628 cross-subject references. A link with m references costs 1/√(1 + log₂ m). The 3D layout approximates weighted shortest distances by minimizing relative errors. Hop layers instead use unweighted graph distance as radius. Projection distorts distances. Only strong, selected or routed links are drawn. Colors are decorative. Proximity does not imply a theorem depends on another.</p><p>MSC2020 © 2020 Mathematical Reviews and zbMATH. Display names simplified and references extracted from the TeX edition. The classification data retain the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA</a> terms. <a href="https://msc2020.org/" target="_blank" rel="noopener">Project and sources ↗</a></p><p>The index navigates every entry. This edition includes one complete proof expedition through 05A10 and 11B65.</p>',
         );
       if (stage === 1) {
         let root = pane(selected, "");
@@ -1326,7 +1328,18 @@ if (typeof document !== "undefined")
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(frame);
     }
-    stages.forEach((s, i) => button(el("stops"), s, () => go(i)));
+    stages.forEach((name, i) =>
+      el("stops").add(new Option(i + 1 + " / 5   " + name, i)),
+    );
+    el("stops").onchange = (e) => go(Number(e.target.value));
+    el("vMore").addEventListener("click", (e) => {
+      if (auto) {
+        e.preventDefault();
+        auto = false;
+        panel();
+      }
+    });
+
     el("vExit").onclick = () => box.close();
     el("vIndex").onclick = browse;
     el("vBack").onclick = () => go(stage - 1);
@@ -1354,6 +1367,7 @@ if (typeof document !== "undefined")
       drag = { x: e.clientX, y: e.clientY, m: 0 };
       auto = false;
       el("vAuto").textContent = "Tour";
+      if (el("vMore").textContent === "Stop tour") panel();
     };
     cv.onpointermove = (e) => {
       if (!drag) return;
@@ -1402,13 +1416,20 @@ if (typeof document !== "undefined")
         el("vClose").click();
         return;
       }
-      if (e.target.tagName === "INPUT" || !el("vPane").hidden) return;
+      if (
+        ["INPUT", "SELECT"].includes(e.target.tagName) ||
+        !el("vPane").hidden ||
+        el("toolbox").matches(":popover-open")
+      )
+        return;
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
         go(stage + (e.key === "ArrowRight" ? 1 : -1));
       }
     });
     box.onclose = () => {
+      // A new deep link can reopen the dialog before a queued close event runs.
+      if (box.open) return;
       cancelAnimationFrame(raf);
       drag = null;
       auto = false;

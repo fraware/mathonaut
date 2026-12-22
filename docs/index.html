@@ -12,7 +12,7 @@
   /><link rel="stylesheet" href="./atlas.css" />
   <canvas
     id="sky"
-    aria-label="Three dimensional mathematical universe. Select Worlds to navigate by keyboard."
+    aria-label="Three dimensional mathematical universe. Choose Explore and Model library to navigate by keyboard."
   ></canvas>
   <div id="v"></div>
   <div id="hud">
@@ -32,27 +32,9 @@
         >Mathonaut
       </div>
       <div class="row">
-        <button id="skybtn" hidden>← Sky</button
-        ><button id="sound">Sound off</button><button id="pause">Pause</button
-        ><button id="worlds">Worlds</button
-        ><button id="help" aria-label="Navigation help">?</button
-        ><button
-          id="clean"
-          title="Hide controls (H)"
-          aria-label="Hide controls"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="17"
-            height="17"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-          >
-            <path d="M1 12Q12 -4 23 12Q12 28 1 12Z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg></button
-        ><button id="full" aria-label="Full screen">Full screen</button>
+        <button id="skybtn" hidden>← Home</button>
+        <button id="pause">Pause</button>
+        <button id="explore" aria-haspopup="dialog">Explore ☰</button>
       </div>
     </header>
     <div id="views"></div>
@@ -61,24 +43,21 @@
       ><button id="down" aria-label="Go back">−</button>
     </div>
     <div id="home">
-      <div class="row">
-        <button class="primary" id="goUniverse">Enter universe ↗</button
-        ><button id="free6">Free flight ↗</button
-        ><button id="labOpen">Path lab</button
-        ><button id="launch">Throughline</button
-        ><button id="start">Pluck a string</button
-        ><button id="tour">Guided flight</button>
+      <div>
+        <p>Explore mathematics through interactive models.</p>
+        <p>
+          Select a model to experiment, or follow a counting problem from the
+          map to an open question.
+        </p>
       </div>
-      <div id="tip">
-        Drag to look around　 ·　 Scroll or use W A S D to fly　 ·　 Select a
-        world
-      </div>
-      <div id="tip2">Drag to look around · Tap a world to enter</div>
+      <button class="primary" id="goUniverse">Start on the map →</button>
     </div>
     <div id="pilot6" hidden>
       <div id="labels6"></div>
       <div id="pointer6">➤</div>
-      <div id="hint6">Drag sky to look　·　Drag a nearby form to change it</div>
+      <div id="hint6">
+        Free flight · Drag to look around. Choose Approach to move closer.
+      </div>
       <div id="dash6">
         <div>
           <div id="field6" class="cap"></div>
@@ -86,8 +65,7 @@
           <div id="distance6"></div>
           <div class="row">
             <button id="count6"></button><button id="aim6">Approach</button
-            ><button id="links10">Connections</button
-            ><button id="mapPortal">Universe</button>
+            ><button id="links10">Connections</button>
           </div>
         </div>
         <section>
@@ -175,6 +153,43 @@
       </div>
     </div>
   </div>
+  <dialog id="directory" aria-labelledby="directoryTitle">
+    <div class="between">
+      <h2 id="directoryTitle">Explore Mathonaut</h2>
+      <button id="dismiss">Close</button>
+    </div>
+    <div class="destinations">
+      <button id="mapPortal">
+        Subject map<small
+          >Find a field, follow its links or work through a proof.</small
+        >
+      </button>
+      <button id="worlds">
+        Model library<small>Choose a mathematical object to examine.</small>
+      </button>
+      <button id="labOpen">
+        Path lab<small
+          >Flip coins and see how paths become probabilities.</small
+        >
+      </button>
+      <button id="free6">
+        Free flight<small
+          >Steer between models and discover their connections.</small
+        >
+      </button>
+      <details>
+        <summary>Guided experiences</summary>
+        <button id="start">Pluck a string</button
+        ><button id="tour">Tour the models</button
+        ><button id="launch">Follow a continuous flight path</button>
+      </details>
+    </div>
+    <div class="row">
+      <button id="help">Controls</button><button id="sound">Sound off</button
+      ><button id="clean">Hide interface</button
+      ><button id="full">Full screen</button>
+    </div>
+  </dialog>
   <button id="returnUI">Show controls</button>
   <dialog id="modal">
     <div class="between">
@@ -187,11 +202,12 @@
   <section id="error" hidden>
     <h1>Mathonaut</h1>
     <p>
-      Explore the universe, proof and research frontier here. Free flight
-      through the 15 worlds also requires WebGL.
+      Explore mathematics through interactive models. Follow a counting problem
+      from the subject map to an open question. This browser needs WebGL for 3D
+      flight.
     </p>
-    <button id="goFallback" class="primary">Enter universe ↗</button
-    ><button id="labFallback" class="primary">Play the path lab</button
+    <button id="goFallback" class="primary">Start on the map →</button
+    ><button id="labFallback" class="primary">Path lab</button
     ><video
       controls
       playsinline
@@ -203,11 +219,12 @@
   <dialog id="lab" aria-labelledby="labTitle">
     <div class="between">
       <div>
-        <div class="cap">Geometry · Counting · Chance</div>
-        <h2 id="labTitle">One path, three questions</h2>
+        <div class="cap">Mathonaut / Path lab</div>
+        <h2 id="labTitle">How many paths end at the same point?</h2>
       </div>
       <div class="row">
-        <button id="link8">Copy link</button><button id="goProof">Proof</button
+        <button id="link8">Copy link</button
+        ><button id="goProof">See the proof</button
         ><button id="labClose">Close</button>
       </div>
     </div>
@@ -220,8 +237,8 @@
       </div>
       <div>
         <p>
-          Flip a bit. Each 1 moves right and counts as heads. Each 0 moves left
-          and counts as tails.
+          Select a digit to change one coin toss. Heads (1) moves right and
+          tails (0) moves left. Watch the endpoint change.
         </p>
         <div id="bits"></div>
         <div class="row">
@@ -261,9 +278,9 @@
       aria-label="Interactive flight. Use the index to select a topic or the arrow keys to change scale."
     ></canvas>
     <div class="vnav">
-      <button id="vExit">← Mathonaut</button>
-      <div id="stops" aria-label="Flight stages"></div>
-      <button id="vIndex">Index ⌕</button>
+      <button id="vExit">← Home</button>
+      <select id="stops" aria-label="Choose a step in the journey"></select>
+      <button id="vIndex">Search</button>
     </div>
     <div id="skyNote"></div>
     <div id="routeStrip" hidden></div>
@@ -274,12 +291,17 @@
         <p id="vText" aria-live="polite"></p>
       </div>
       <div id="helm">
-        <div id="vActions"></div>
         <div class="vrow">
-          <button id="vBack" aria-label="Previous scale">←</button
-          ><button id="vNext" class="primary"></button
-          ><button id="vAuto">Tour</button><button id="vInfo">Why?</button>
+          <button id="vBack" aria-label="Previous step">←</button>
+          <button id="vMore" popovertarget="toolbox">Tools</button>
+          <button id="vNext" class="primary"></button>
         </div>
+      </div>
+    </div>
+    <div id="toolbox" popover>
+      <div id="vActions"></div>
+      <div class="vrow">
+        <button id="vInfo">Details</button><button id="vAuto">Tour</button>
       </div>
     </div>
     <aside id="vPane" hidden>
@@ -289,7 +311,10 @@
     </aside>
   </dialog>
   <link rel="stylesheet" href="./voyage.css" />
+  <link rel="stylesheet" href="./interface.css" />
   <script src="./voyage.js"></script>
   <script src="./vendor/three.min.js"></script>
   <script src="./atlas.js"></script>
+
+  <script src="./interface.js"></script>
 </html>

@@ -1,0 +1,391 @@
+/* One type scale for the home view, models, lab and map. */
+body,
+#voyage,
+#lab,
+#directory {
+  --light: #c2d7e8;
+  background-color: #09111c;
+  color: #edf2f7;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  font-synthesis: none;
+}
+body *,
+body *::before,
+body *::after {
+  font-family: system-ui, sans-serif !important;
+  font-style: normal !important;
+}
+body
+  :is(
+    h1,
+    h2,
+    .logo,
+    #vTitle,
+    #name6,
+    #routeName,
+    #transName,
+    #value,
+    #title,
+    #labTitle,
+    #question,
+    #vHeading,
+    #error h1,
+    #text strong,
+    #neighbors10 strong,
+    #vBody h3
+  ) {
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+  font-weight: 550;
+  letter-spacing: normal;
+}
+body :is(.cap, #vCap, #views small) {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 12px;
+  color: #a8bed3;
+}
+body button,
+body #vActions button,
+body #routeStrip button,
+#vActions input,
+#stops {
+  border-radius: 7px;
+  font-size: 13px;
+  padding: 8px 13px;
+  background: #101e2d;
+  border: 1px solid #344556;
+  color: #e0eaf4;
+  box-shadow: none;
+}
+body button:hover,
+body #vActions button:hover,
+#stops:hover {
+  background: #203244;
+  box-shadow: none;
+}
+body button.primary,
+body button.primary:hover {
+  background: var(--light);
+  color: #0a1a29;
+  box-shadow: none;
+  padding: 10px 15px;
+}
+body button.primary:hover {
+  background: #deeaf3;
+}
+body :focus-visible {
+  outline: 2px solid #b1d6fa;
+  outline-offset: 3px;
+}
+body button[aria-pressed="true"],
+body #vActions button.selected,
+body #routeStrip button.selected,
+#bits button[aria-pressed="true"] {
+  color: white;
+  background: #2c4a65;
+  border-color: #95b9d6;
+  box-shadow: none;
+}
+body :is(#sky, #cosmos, #lattice, #error video) {
+  filter: saturate(0.38);
+}
+#cosmos,
+#error {
+  background: radial-gradient(ellipse at 50% 42%, #112237, #070e19 78%);
+}
+#v {
+  background: linear-gradient(
+    #050c16a8,
+    transparent 19%,
+    transparent 62%,
+    #060f1cf2
+  );
+}
+.logo svg {
+  width: 26px;
+  stroke: #bdd0e2;
+}
+header {
+  position: relative;
+  z-index: 3;
+}
+#views button,
+#labels6 button,
+#items button,
+#bits button {
+  font-size: 14px;
+  color: #e3edf6;
+}
+#views button {
+  gap: 0;
+  line-height: 1.4;
+}
+#views button:before,
+#jumps,
+#release6,
+#continue,
+#count6,
+#mobile,
+#tip,
+#tip2 {
+  display: none !important;
+}
+#views button small {
+  color: #aec2d4;
+}
+#home:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 16px;
+  width: min(760px, 92vw);
+  padding: 16px 20px;
+  border-top: 1px solid #809ab84d;
+  background: #08121fe8;
+  border-radius: 8px;
+  bottom: max(28px, env(safe-area-inset-bottom));
+}
+#home p {
+  margin: 0;
+  max-width: 535px;
+  text-wrap: pretty;
+}
+#home p + p {
+  color: #afc2d3;
+  margin-top: 3px;
+  font-size: 13px;
+}
+#home button {
+  flex: none;
+}
+#directory,
+#modal,
+#lab,
+#vPane,
+#toolbox {
+  background: #0d1926;
+  color: #edf2f7;
+  border: 1px solid #354453;
+  border-radius: 12px;
+}
+#directory {
+  padding: 20px;
+  max-height: 90dvh;
+}
+#directory .row {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#directory .row button {
+  padding: 7px 9px;
+  border-radius: 6px;
+  height: auto;
+  font-size: 12px;
+}
+#directory .row button:not([hidden]) {
+  display: inline-flex;
+}
+.destinations {
+  margin: 15px 0;
+}
+.destinations button,
+.destinations summary {
+  background: none;
+  border: 0;
+  border-top: 1px solid #ffffff1e;
+  border-radius: 0;
+  text-align: left;
+  display: block;
+  width: 100%;
+  padding: 12px 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.destinations small {
+  display: block;
+  color: #a9bdcf;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.destinations summary:hover,
+.destinations button:hover {
+  background: #18293a;
+}
+.destinations details button {
+  padding-left: 16px;
+}
+#stops {
+  display: block;
+  position: static;
+  transform: none;
+  width: auto;
+  max-width: 48vw;
+  pointer-events: auto;
+  color-scheme: dark;
+  cursor: pointer;
+}
+#toolbox {
+  pointer-events: auto;
+  position: fixed;
+  inset: auto var(--edge) 80px auto;
+  margin: 0;
+  padding: 14px;
+  max-width: min(360px, 92vw);
+  max-height: 65dvh;
+  overflow: auto;
+  box-shadow: 0 10px 45px #0007;
+}
+#toolbox .vrow {
+  padding-top: 10px;
+  border-top: 1px solid #ffffff20;
+}
+#toolbox #vActions {
+  gap: 7px;
+}
+#deck {
+  padding: 15px 0 0;
+  border-top: 1px solid #ffffff26;
+  align-items: center;
+}
+#vTitle {
+  margin: 3px 0;
+}
+#deck:before {
+  background: linear-gradient(transparent, #060d17f2 32%);
+}
+#vText,
+#cue,
+#out,
+#message6,
+#distance6,
+#text,
+#vBody,
+#labHint,
+#odds,
+#feedback {
+  color: #c3d1df;
+}
+#skyNote {
+  font-size: 13px;
+  letter-spacing: normal;
+  color: #b9c9d8;
+  top: 76px;
+}
+#voyage #routeStrip:not([hidden]) {
+  top: 73px;
+}
+#vBody :is(h2, h3, button),
+#vBody strong,
+#neighbors10 strong,
+#pointer6 {
+  font-size: 14px !important;
+  color: #c4d6e5 !important;
+}
+#dash6 section,
+.panel {
+  background: #0d1926e8;
+  border-radius: 10px;
+}
+#lattice {
+  max-height: 46vh;
+}
+#intro h1,
+#question {
+  margin: 4px 0;
+}
+@media (max-width: 850px) {
+  #deck {
+    align-items: stretch;
+    padding-top: 10px;
+  }
+  #toolbox {
+    left: var(--edge);
+    right: auto;
+  }
+  #skyNote {
+    top: 67px;
+    font-size: 12px;
+  }
+  #voyage #routeStrip:not([hidden]) {
+    top: 62px;
+  }
+  #voyage .vnav {
+    gap: 5px;
+  }
+  #stops,
+  #voyage .vnav button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  #home:not([hidden]) {
+    flex-direction: column;
+    align-items: start;
+    padding: 14px;
+    gap: 12px;
+    bottom: 16px;
+  }
+  #home p {
+    font-size: 13px;
+  }
+  #home button {
+    padding: 8px 12px;
+  }
+}
+@media (max-height: 540px) {
+  #deck {
+    align-items: end;
+    padding-top: 4px;
+  }
+  #home:not([hidden]) {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px;
+    bottom: 8px;
+  }
+  #home p + p {
+    display: none;
+  }
+  #voyage #routeStrip:not([hidden]) {
+    top: 46px;
+  }
+  #deck #vTitle {
+    font-size: 13px !important;
+  }
+}
+#directory #clean,
+#directory #full {
+  width: auto;
+}
+#vActions input {
+  min-width: 92px;
+}
+#vBody .formula {
+  font-size: 15px;
+}
+#deck .vrow {
+  flex-wrap: wrap;
+}
+#lab #proof,
+#lab #chance {
+  color: #c3d5e5;
+}
+@media (max-width: 500px) {
+  #voyage .vnav button,
+  #stops {
+    padding: 8px 6px;
+  }
+  #home:not([hidden]) {
+    bottom: 12px;
+  }
+  #voyage #routeStrip:not([hidden]) button {
+    padding: 5px;
+    font-size: 11px;
+  }
+  #vText {
+    line-height: 1.42;
+  }
+}

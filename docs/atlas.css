@@ -103,9 +103,7 @@ header {
   padding: calc(18px + env(safe-area-inset-top)) var(--margin);
 }
 .logo {
-  font:
-    26px Georgia,
-    serif;
+  font: 15px/1.45 system-ui;
   letter-spacing: -0.7px;
 }
 .logo svg {
@@ -135,7 +133,7 @@ header {
   text-shadow:
     0 1px 5px #000,
     0 0 14px #000;
-  font: clamp(20px, 2.1vw, 33px) Georgia;
+  font: 15px/1.45 system-ui;
 }
 #views button:before {
   content: "";
@@ -179,7 +177,7 @@ header {
   text-shadow: 0 1px 9px #000;
 }
 #transition div {
-  font: 32px Georgia;
+  font: 15px/1.45 system-ui;
   margin: 7px;
 }
 #transition progress {
@@ -202,7 +200,7 @@ header {
   text-shadow: 0 1px 8px #000;
 }
 h1 {
-  font: clamp(32px, 3.8vw, 64px) / 1.08 Georgia;
+  font: 15px/1.45 system-ui;
   letter-spacing: -0.03em;
   margin: 8px 0;
 }
@@ -224,7 +222,7 @@ h1 {
 }
 .panel output {
   color: var(--light);
-  font: 23px Georgia;
+  font: 15px/1.45 system-ui;
 }
 .panel input {
   width: 100%;
@@ -308,7 +306,7 @@ dialog::backdrop {
   background: #0007;
 }
 h2 {
-  font: 31px Georgia;
+  font: 15px/1.45 system-ui;
   margin: 0;
 }
 #text {
@@ -321,7 +319,7 @@ h2 {
   border: none;
   border-top: 1px solid #ffffff26;
   border-radius: 0;
-  font: 21px Georgia;
+  font: 15px/1.45 system-ui;
   color: var(--tone);
   padding: 15px 3px;
 }
@@ -330,7 +328,7 @@ h2 {
   color: #ccc;
 }
 #full {
-  font-size: 20px;
+  font-size: 16px;
   height: 41px;
   padding: 10px 14px;
 }
@@ -344,7 +342,7 @@ h2 {
   right: 10%;
 }
 .closeup #intro h1 {
-  font-size: 30px;
+  font-size: 16px;
 }
 .closeup #cue {
   display: none;
@@ -371,7 +369,7 @@ h2 {
 }
 @media (max-width: 760px) {
   .logo {
-    font-size: 19px;
+    font-size: 16px;
     gap: 6px;
   }
   .logo svg {
@@ -412,7 +410,7 @@ h2 {
     max-width: 100%;
   }
   h1 {
-    font-size: 27px;
+    font-size: 16px;
     margin: 4px 0;
   }
   .panel input {
@@ -442,7 +440,7 @@ h2 {
     font-size: 9px;
   }
   #views button {
-    font-size: 20px;
+    font-size: 16px;
   }
   .visit .logo {
     display: none;
@@ -463,7 +461,7 @@ h2 {
     width: 40px;
     height: 40px;
     touch-action: none;
-    font-size: 19px;
+    font-size: 16px;
   }
   .visit #mobile {
     display: none;
@@ -496,7 +494,7 @@ h2 {
     display: none;
   }
   h1 {
-    font-size: 24px;
+    font-size: 16px;
   }
   header {
     padding: 10px 18px;
@@ -505,7 +503,7 @@ h2 {
     margin: 1px 0;
   }
   .panel output {
-    font-size: 17px;
+    font-size: 16px;
   }
   #home {
     bottom: 10px;
@@ -514,7 +512,7 @@ h2 {
     display: none;
   }
   #views button {
-    font-size: 18px;
+    font-size: 16px;
   }
   #why {
     padding: 4px;
@@ -629,7 +627,7 @@ progress::-webkit-progress-value {
     font-size: 12px;
   }
   .visit h1 {
-    font-size: 24px;
+    font-size: 16px;
   }
 }
 @media (max-width: 370px) {
@@ -667,7 +665,7 @@ progress::-webkit-progress-value {
     padding: 4px 8px;
   }
   #intro h1 {
-    font-size: 24px;
+    font-size: 16px;
   }
 }
 @media (max-width: 440px) {
@@ -686,7 +684,7 @@ progress::-webkit-progress-value {
   text-shadow: 0 2px 6px black;
 }
 #routeName {
-  font: clamp(28px, 3vw, 46px) Georgia;
+  font: 15px/1.45 system-ui;
   margin: 4px 0 10px;
 }
 #ahead {
@@ -765,7 +763,7 @@ progress::-webkit-progress-value {
     padding: 10px 12px 4px;
   }
   #routeName {
-    font-size: 23px;
+    font-size: 16px;
   }
   #bridge .cap {
     letter-spacing: 0.08em;
@@ -794,7 +792,7 @@ progress::-webkit-progress-value {
   position: absolute;
   transform: translate(-50%, -50%);
   border: none;
-  font: 17px Georgia;
+  font: 15px/1.45 system-ui;
   background: #05132859;
   padding: 5px 10px;
   white-space: nowrap;
@@ -803,7 +801,7 @@ progress::-webkit-progress-value {
   position: absolute;
   top: 50%;
   left: 50%;
-  font: 30px Georgia;
+  font: 15px/1.45 system-ui;
   color: var(--light);
 }
 #dash6 {
@@ -825,7 +823,7 @@ progress::-webkit-progress-value {
   backdrop-filter: blur(16px);
 }
 #name6 {
-  font: clamp(24px, 3vw, 42px) Georgia;
+  font: 15px/1.45 system-ui;
   margin: 4px 0;
 }
 #distance6,
@@ -902,7 +900,7 @@ progress::-webkit-progress-value {
     letter-spacing: 0.08em;
   }
   #name6 {
-    font-size: 21px;
+    font-size: 16px;
   }
   #labels6 button {
     font-size: 14px;
@@ -935,7 +933,7 @@ progress::-webkit-progress-value {
   padding: 6vh 6vw;
   text-align: center;
   overflow: auto;
-  background: #020919 url(./sky.jpg) center/cover;
+  background: #09111c;
 }
 #error video {
   width: min(100%, 850px);
@@ -967,7 +965,7 @@ progress::-webkit-progress-value {
 #bits button {
   flex: 1;
   padding: 8px 0;
-  font: 18px monospace;
+  font: 15px/1.45 system-ui;
 }
 #bits button[aria-pressed="true"] {
   color: #091628;
@@ -1032,7 +1030,7 @@ progress::-webkit-progress-value {
     padding: 14px;
   }
   #lab h2 {
-    font-size: 23px;
+    font-size: 16px;
   }
   #lab svg {
     max-height: 32dvh;
@@ -1072,7 +1070,7 @@ progress::-webkit-progress-value {
   padding: 14px;
 }
 #neighbors10 strong {
-  font: 20px Georgia;
+  font: 15px/1.45 system-ui;
 }
 #neighbors10 small {
   font-size: 13px;

@@ -27,14 +27,6 @@ const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(54, 1, 0.012, 480),
   clock = new T.Clock();
 scene.background = new T.Color(0x030916);
-let tex = new T.TextureLoader().load("./sky.jpg");
-tex.colorSpace = T.SRGBColorSpace;
-let shell = new T.Mesh(
-  new T.SphereGeometry(290, 72, 48),
-  new T.MeshBasicMaterial({ map: tex, side: T.BackSide, depthWrite: false }),
-);
-shell.renderOrder = -200;
-scene.add(shell);
 function glowTexture() {
   let a = document.createElement("canvas");
   a.width = a.height = 128;
@@ -104,7 +96,7 @@ const series = (n, fn) =>
 let stars = new T.Group();
 scene.add(stars);
 for (let j = 0; j < 4; j++) {
-  let p = series([7600, 4200, 1400, 300][j], () =>
+  let p = series([920, 420, 160, 30][j], () =>
     V()
       .setFromSphericalCoords(1, Math.acos(2 * rand() - 1), tau * rand())
       .multiplyScalar(145 + rand() * 48),
@@ -118,12 +110,12 @@ for (let j = 0; j < 4; j++) {
     false,
   );
   if (j === 3)
-    for (let q of p.slice(0, 125))
+    for (let q of p.slice(0, 8))
       halo(stars, q, 2 + rand() * 4, rand() < 0.25 ? 0xffbe88 : 0x9fddff, 0.52);
 }
 let dust = dots(
   scene,
-  series(3500, () => V(rand() * 110 - 55, rand() * 85 - 42, rand() * 110 - 55)),
+  series(320, () => V(rand() * 110 - 55, rand() * 85 - 42, rand() * 110 - 55)),
   0xc4e6ff,
   0.045,
   0.58,
@@ -262,7 +254,7 @@ function arc(g, r, y, tint, op, tilt = 0) {
 }
 const home = V(0, 0, 13.4),
   skyfield = group(scene);
-shell.material.color.setRGB(0.86, 0.95, 1.27);
+
 function planet(pos, r, tint, dir) {
   const sun = new T.Mesh(
     new T.SphereGeometry(r, 84, 48),
@@ -289,7 +281,7 @@ function planet(pos, r, tint, dir) {
 planet(V(-54, 30, -71), 11, 0x93d9ff, V(0.9, 0.38, -0.1));
 planet(V(45, 28, 63), 15, 0xff9975, V(-1, 0.34, -0.24));
 let distant = V(44, 23, -81);
-halo(skyfield, distant, 40, 0xffad6b, 0.68);
+halo(skyfield, distant, 40, 0xffad6b, 0.24);
 halo(skyfield, distant, 10, 0xffe6c6, 1);
 orb(skyfield, distant, 1.1, 0xfff8d5);
 for (let ang of [0, pi / 2, 0.74, -0.74]) {
@@ -299,7 +291,7 @@ for (let ang of [0, pi / 2, 0.74, -0.74]) {
 }
 let lane = group(skyfield);
 for (let k = 0; k < 3; k++) {
-  const band = series(4400, () => {
+  const band = series(280, () => {
     let t = tau * rand(),
       r = 90 + rand() * 12;
     return V(r * c(t), 6 * s(3 * t) + 6 * (rand() + rand() - 1), r * s(t));
@@ -699,7 +691,7 @@ function textTag(g, str, size, pos, color = "#ebfaff") {
   cv.width = 256;
   cv.height = 96;
   const ctx = cv.getContext("2d");
-  ctx.font = "500 53px Arial";
+  ctx.font = "500 53px system-ui";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = color;
@@ -999,7 +991,7 @@ const worlds = W.map((w, i) => {
     arc(base, 1.8 + j * 0.27, 0, tint, j === 2 ? 0.55 : 0.18);
   mist(
     base,
-    series(1650, () => {
+    series(240, () => {
       let a = tau * rand(),
         r = 1.6 + rand() ** 2 * 1.35;
       return V(r * c(a), rand() * 0.16, r * s(a));
@@ -1938,7 +1930,7 @@ function buildPassages() {
   }
 }
 function beginCruise() {
-  if (flight || cruise) return;
+  if (flight || cruise || pilot) return;
   if (!seams.length) buildPassages();
   let i = current < 0 ? 7 : current,
     origin = origins[i],
@@ -2184,7 +2176,7 @@ for (let n = 0; n < finds.length; n++) {
   bodies.push(g);
   titles.push(f[0]);
   freeColors.push(f[2]);
-  const plume = series(3900, () => {
+  const plume = series(640, () => {
     let a = tau * rand(),
       r = 2.7 + rand() ** 2 * 1.6;
     return V(r * c(a), r * s(a), 0.28 * s(a * 5) + 0.6 * (rand() - 0.5));
@@ -2201,7 +2193,7 @@ for (let n = 0; n < finds.length; n++) {
   secrets.push({ g, art, x: f[7], source: null });
 }
 for (let j = 0; j < 3; j++) {
-  let field = series(5500, () => {
+  let field = series(450, () => {
     let t = rand() * tau,
       r = 17 + 15 * rand();
     return V(r * c(t), 6 * s(3 * t) + 6 * (rand() - 0.5), r * s(t));
@@ -2963,7 +2955,9 @@ function ui() {
   $("slider").step = w[10];
   $("slider").value = o.x;
   $("dive").textContent = inside ? "Pull back" : dives[i];
-  $("next").textContent = auto ? "Stop tour" : W[(i + 1) % 10][0] + " →";
+  $("next").textContent = auto
+    ? "Stop tour"
+    : "Next: " + W[(i + 1) % 10][0] + " →";
   [...$("jumps").children].forEach((el, k) =>
     el.classList.toggle("on", i === k),
   );
@@ -3216,7 +3210,7 @@ $("text").onclick = (e) => {
 $("help").onclick = () =>
   dialog(
     "Flight controls",
-    "<p>G enters free flight. Drag or use arrows to turn, W S for thrust, A D sideways, Q E for local down or up, Z X to roll, Shift to boost. Space brakes. F approaches the selected world. A gold arrow points to your selection. Each u is a scene unit. The atlas counts worlds reached within 7.2 units in free flight. The atlas stores progress locally when storage is available. Pause freezes the models while you fly.</p><p>Press F outside free flight to fly continuously or stop to explore. Drag to steer. Right-drag to look around and Recenter to face forward. Use W or S for thrust or reverse, and A D Q E to move sideways or vertically. Scroll to move in small steps. The speed slider works in either direction. Space pauses. The colored passages are decorative curves connecting the models.</p><p>Drag the sky to look around. Scroll to move. Fly with W A S D and use Q E to descend or rise. Use the arrow keys to turn, or + and − on a phone. Click a world to investigate it.</p><p>Drag a form sideways to change it, or drag an empty part of the sky to orbit. In The Web, move individual stars. Scroll closer to dive. Inside, drag to look around and scrub your flight position to pause.</p><p>Press Space to dive or pull back, N to travel onward and Escape to return to the sky. R recenters the sky. H hides or restores the controls. Sound is optional. The guided flight moves automatically until you take control.</p><p>All experiments run locally. The sky, colors and distances are artistic choices. Three.js is distributed under the MIT license included in this file.</p>",
+    "<p>G enters free flight. Drag or use arrows to turn, W S for thrust, A D sideways, Q E for local down or up, Z X to roll, Shift to boost. Space brakes. F approaches the selected world. An arrow points to your selection. Each u is a scene unit. The atlas counts worlds reached within 7.2 units in free flight. The atlas stores progress locally when storage is available. Pause freezes the models while you fly.</p><p>Press F outside free flight to fly continuously or stop to explore. Drag to steer. Right-drag to look around and Recenter to face forward. Use W or S for thrust or reverse, and A D Q E to move sideways or vertically. Scroll to move in small steps. The speed slider works in either direction. Space pauses. Use Connections in free flight to inspect the links between models.</p><p>Drag the sky to look around. Scroll to move. Fly with W A S D and use Q E to descend or rise. Use the arrow keys to turn, or pinch on a phone. Click a world to investigate it.</p><p>Drag a form sideways to change it, or drag an empty part of the sky to orbit. In The Web, move individual stars. Scroll closer to dive. Inside, drag to look around and scrub your flight position to pause.</p><p>Press Space to dive or pull back, N to travel onward and Escape to return to the sky. R recenters the sky. H hides or restores the controls. Sound is optional. The guided flight moves automatically until you take control.</p><p>All experiments run locally. The model layout approximates distances along teaching connections. Three.js is distributed under the MIT license included in this file.</p>",
   );
 $("close").onclick = () => $("modal").close();
 const ray = new T.Raycaster(),
@@ -3487,6 +3481,7 @@ function cinema(v) {
 $("clean").onclick = () => cinema(true);
 $("returnUI").onclick = () => cinema(false);
 window.onkeydown = (e) => {
+  if ($("directory").open || $("voyage").open || $("lab").open) return;
   if (e.code === "KeyH" && !$("modal").open) {
     cinema(!document.body.classList.contains("cinema"));
     return;
@@ -3559,13 +3554,13 @@ window.onblur = () => {
   pointers.clear();
 };
 function frame() {
-  if ($("voyage").open) {
+  if ($("voyage").open || $("directory").open || $("lab").open) {
     clock.getDelta();
     requestAnimationFrame(frame);
     return;
   }
   let dt = Math.min(0.14, clock.getDelta()),
-    modal = $("modal").open || $("lab").open;
+    modal = $("modal").open;
   if (!stopped && !modal) time += dt;
   tick.value = time;
   if (pilot) {
@@ -3617,7 +3612,7 @@ function frame() {
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   cam.updateMatrixWorld();
   stars.position.copy(cam.position);
-  shell.position.copy(cam.position);
+
   skyfield.position.copy(cam.position);
   let used = [];
   flowers.rotation.z = time * 0.032;
@@ -3654,7 +3649,7 @@ function frame() {
         x > 60 &&
         x < innerWidth - 60 &&
         y > 65 &&
-        y < innerHeight - (low ? 88 : 142) &&
+        y < innerHeight - (low ? 110 : 174) &&
         !used.some((b) => Math.abs(x - b[0]) < 130 && Math.abs(y - b[1]) < 70);
       o.label.hidden = !show;
       if (show) {

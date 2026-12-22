@@ -19,9 +19,7 @@
 }
 #cosmos {
   position: absolute;
-  background:
-    linear-gradient(180deg, #01051bb0, #00031733 42%, #010415d9),
-    url("./sky.jpg") center/cover;
+  background: #09111c;
   touch-action: none;
 }
 #voyage .vnav,
@@ -98,7 +96,7 @@
   letter-spacing: 0.21em;
 }
 #vTitle {
-  font: clamp(28px, 3vw, 48px) / 1.07 Georgia;
+  font: 15px/1.45 system-ui;
   letter-spacing: -0.03em;
   margin: 7px 0;
 }
@@ -161,7 +159,7 @@
 }
 #vBody h3 {
   margin: 22px 0 7px;
-  font: 22px Georgia;
+  font: 15px/1.45 system-ui;
   color: #ffe1a3;
 }
 #vBody p {
@@ -186,7 +184,7 @@
   color: #ffda8f;
 }
 #vBody .formula {
-  font: 20px Georgia;
+  font: 15px/1.45 system-ui;
   background: #020920aa;
   border-left: 2px solid #ffdc91;
   padding: 13px;
@@ -233,7 +231,7 @@
     font-size: 13px;
   }
   #vTitle {
-    font-size: 26px;
+    font-size: 16px;
     margin: 4px 0;
   }
   #vActions {
@@ -248,7 +246,7 @@
     font-size: 11px;
   }
   #vTitle {
-    font-size: 22px;
+    font-size: 16px;
   }
 }
 @media (max-height: 540px) {
@@ -269,7 +267,7 @@
     font-size: 11px;
   }
   #vTitle {
-    font-size: 21px;
+    font-size: 16px;
   }
   #voyage button,
   #vActions button {
