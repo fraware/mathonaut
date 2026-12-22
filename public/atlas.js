@@ -2461,6 +2461,7 @@ function describe(i) {
     w = hidden ? finds[i - 10] : W[i],
     range = $("shape6"),
     g = unlockAt[i];
+  $("proofPortal").hidden = i !== 13;
   $("labNear").hidden = ![6, 12, 13, 14].includes(i);
   $("name6").textContent = titles[i];
   $("field6").textContent = w[1];
@@ -3456,6 +3457,11 @@ window.onblur = () => {
   pointers.clear();
 };
 function frame() {
+  if ($("voyage").open) {
+    clock.getDelta();
+    requestAnimationFrame(frame);
+    return;
+  }
   let dt = Math.min(0.14, clock.getDelta()),
     modal = $("modal").open || $("lab").open;
   if (!stopped && !modal) time += dt;
@@ -3566,6 +3572,14 @@ $("lab").addEventListener("close", () => {
   walk = 0;
   if (pilot) pilot.thrust = 0;
 });
+// Keep the classification view connected to the same exploration state.
+window.flightWorld = (i) => {
+  if (!pilot) enterFree();
+  if (!pilot) return;
+  if (bodies[i].visible) glide(i);
+  else if (i === 13 || i === 14) PathLab.open();
+  else glide([7, 3, 6][i - 10]);
+};
 PathLab.bind((i) => {
   if (!pilot) enterFree();
   if (pilot) glide(i);

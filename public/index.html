@@ -62,7 +62,8 @@
     </div>
     <div id="home">
       <div class="row">
-        <button class="primary" id="free6">Free flight ↗</button
+        <button class="primary" id="goUniverse">Enter universe ↗</button
+        ><button id="free6">Free flight ↗</button
         ><button id="labOpen">Path lab</button
         ><button id="launch">Throughline</button
         ><button id="start">Pluck a string</button
@@ -84,7 +85,8 @@
           <div id="name6"></div>
           <div id="distance6"></div>
           <div class="row">
-            <button id="count6"></button><button id="aim6">Approach</button>
+            <button id="count6"></button><button id="aim6">Approach</button
+            ><button id="mapPortal">Universe</button>
           </div>
         </div>
         <section>
@@ -92,7 +94,8 @@
           ><input id="shape6" type="range" />
           <div id="message6"></div>
           <div class="row">
-            <button id="labNear" hidden>Path lab</button
+            <button id="proofPortal" hidden>Proof ↗</button
+            ><button id="labNear" hidden>Path lab</button
             ><button id="snap6" hidden></button><button id="learn6"></button
             ><button class="primary" id="branch6"></button>
           </div>
@@ -183,10 +186,11 @@
   <section id="error" hidden>
     <h1>Mathonaut</h1>
     <p>
-      Interactive flight needs WebGL. Enable graphics acceleration or watch this
-      short flight with a musical soundtrack.
+      Explore the universe, proof and research frontier here. Free flight
+      through the 15 worlds also requires WebGL.
     </p>
-    <button id="labFallback" class="primary">Play the path lab</button
+    <button id="goFallback" class="primary">Enter universe ↗</button
+    ><button id="labFallback" class="primary">Play the path lab</button
     ><video
       controls
       playsinline
@@ -202,7 +206,7 @@
         <h2 id="labTitle">One path, three questions</h2>
       </div>
       <div class="row">
-        <button id="link8">Copy link</button
+        <button id="link8">Copy link</button><button id="goProof">Proof</button
         ><button id="labClose">Close</button>
       </div>
     </div>
@@ -249,6 +253,40 @@
     </div>
   </dialog>
   <script src="./paths.js"></script>
+  <dialog id="voyage" aria-label="Mathematical universe">
+    <canvas
+      id="cosmos"
+      aria-label="Interactive flight. Use the index to select a topic or the arrow keys to change scale."
+    ></canvas>
+    <div class="vnav">
+      <button id="vExit">← Mathonaut</button>
+      <div id="stops" aria-label="Flight stages"></div>
+      <button id="vIndex">Index ⌕</button>
+    </div>
+    <div id="skyNote"></div>
+    <div id="deck">
+      <div>
+        <div id="vCap"></div>
+        <h2 id="vTitle"></h2>
+        <p id="vText" aria-live="polite"></p>
+      </div>
+      <div id="helm">
+        <div id="vActions"></div>
+        <div class="vrow">
+          <button id="vBack" aria-label="Previous scale">←</button
+          ><button id="vNext" class="primary"></button
+          ><button id="vAuto">Tour</button><button id="vInfo">Why?</button>
+        </div>
+      </div>
+    </div>
+    <aside id="vPane" hidden>
+      <button id="vClose">Close ×</button>
+      <h2 id="vHeading"></h2>
+      <div id="vBody"></div>
+    </aside>
+  </dialog>
+  <link rel="stylesheet" href="./voyage.css" />
+  <script src="./voyage.js"></script>
   <script src="./vendor/three.min.js"></script>
   <script src="./atlas.js"></script>
 </html>

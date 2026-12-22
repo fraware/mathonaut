@@ -17,6 +17,7 @@ With Node.js 20 or later, run the checks and generate a clean static release.
 ```sh
 node tests/check.mjs
 node tests/journey.cjs
+node tests/voyage.cjs
 node tools/build.mjs
 ```
 
@@ -47,3 +48,17 @@ The passage settings are designed discovery prompts. The scenery and travel dist
 The independent counting model and interactive diagram live in public/paths.js. Edit public/atlas.js for world geometry, sound and navigation. The interface lives in public/index.html and public/atlas.css. The automated checks cover static assets, binary words, binomial normalization, discovery and storage behavior, graph degrees, rotation norms and Fourier coefficients against quadrature. Test camera controls, audio and discovery paths manually in a WebGL-enabled browser before release.
 
 Use `#paths` to open the lab directly or `#path=1100&heads=50` to load a specific experiment. The link encodes only bits and the heads percentage. It does not grant site access.
+
+## From the universe to a proof
+
+Choose **Enter universe** or open `#universe`. Drag to orbit, scroll or use the arrow keys to move between stages. The index searches the MSC2020 hierarchy and lets you follow classification references. These references indicate subject relationships. They do not encode proof dependencies. The positions of stars are illustrative.
+
+The first complete route connects 05A10 and 11B65. Choose an interior cell in rows 2 through 8, split words by any position, and select one word to see how deleting its distinguished bit gives a reversible map. **Full proof** gives the argument for arbitrary rows. Open `#proof` directly to reuse the current path lab count where possible.
+
+In **Frontier**, inspect all appearances of an integer from 2 through 999999. Open `#frontier` for 3003. The search uses BigInt comparison, monotonicity in each column, and reflection, counting central entries once. This solves each finite query. Singmaster's conjecture concerns a bound independent of the query. The [interior theorem](https://arxiv.org/abs/2106.03335) and [representation-theory preprint](https://arxiv.org/abs/2610.00572) address different aspects of the problem.
+
+Run `node tests/voyage.cjs` to validate references, every displayed split and an independent Pascal-recurrence check of all target values through 3003. The scale explorer uses Canvas 2D with perspective projection. The original 15-world free-flight engine uses WebGL.
+
+### Classification data
+
+[MSC2020](https://msc2020.org/) © 2020 Mathematical Reviews and zbMATH, CC BY-NC-SA. The separate public/msc.json dataset retains those terms. It contains simplified titles, editorial short field names and extracted references from MSC_2020.tex. The original file SHA-256 is recorded in the dataset. These terms apply to the classification data. No endorsement is implied.

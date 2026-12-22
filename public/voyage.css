@@ -1,0 +1,282 @@
+#voyage {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #020617;
+  color: #ebf6ff;
+  --light: #ffd790;
+  --edge: clamp(16px, 3vw, 54px);
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+#cosmos {
+  position: absolute;
+  background:
+    linear-gradient(180deg, #01051bb0, #00031733 42%, #010415d9),
+    url("./sky.jpg") center/cover;
+  touch-action: none;
+}
+#voyage .vnav,
+#deck {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+#voyage .vnav {
+  top: max(20px, env(safe-area-inset-top));
+}
+#stops,
+.vrow,
+#vActions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#stops {
+  border: 1px solid #fff2;
+  background: #050e24b8;
+  border-radius: 40px;
+  padding: 4px;
+}
+#stops button {
+  border: 0;
+  background: transparent;
+  padding: 8px 13px;
+  color: #cad8ee;
+}
+#stops button[aria-current="true"],
+#vActions button.selected {
+  background: #ffdf9626;
+  color: #ffdd97;
+  box-shadow: inset 0 0 0 1px #ffd68f66;
+}
+#skyNote {
+  position: absolute;
+  top: 88px;
+  left: 5%;
+  right: 5%;
+  text-align: center;
+  color: #cfdef1;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  text-shadow: 0 1px 5px #000;
+}
+#deck {
+  align-items: flex-end;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  text-shadow: 0 1px 8px #000;
+}
+#deck:before {
+  content: "";
+  position: absolute;
+  inset: -48px -6vw -50px;
+  background: linear-gradient(transparent, #020517db 41%, #020517);
+  z-index: -1;
+}
+#deck {
+  isolation: isolate;
+}
+#vCap {
+  color: var(--light);
+  font: 600 10px/1.4 system-ui;
+  text-transform: uppercase;
+  letter-spacing: 0.21em;
+}
+#vTitle {
+  font: clamp(28px, 3vw, 48px) / 1.07 Georgia;
+  letter-spacing: -0.03em;
+  margin: 7px 0;
+}
+#vText {
+  margin: 0;
+  max-width: 570px;
+  color: #dce7fa;
+  text-wrap: pretty;
+}
+#helm {
+  max-width: 49%;
+  flex-shrink: 0;
+}
+#helm > div {
+  justify-content: flex-end;
+}
+#vActions {
+  margin: 0 0 10px;
+}
+#vActions button,
+#vActions input {
+  padding: 7px 12px;
+  color: #ddedff;
+  background: #04122ccc;
+  border-radius: 20px;
+  border: 1px solid #ffffff3b;
+  font: 13px system-ui;
+}
+#vActions input {
+  width: 98px;
+}
+#vPane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: min(470px, 100%);
+  background: linear-gradient(145deg, #091935fa, #050a19fc);
+  border-left: 1px solid #ffffff29;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 28px;
+  user-select: text;
+  box-shadow: 0 0 90px #0007;
+}
+#vClose {
+  float: right;
+}
+#vHeading {
+  margin: 4px 0 22px;
+}
+#vPane input {
+  background: #ffffff09;
+  color: white;
+  border: 1px solid #ffffff44;
+  padding: 11px 15px;
+  border-radius: 16px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+#vBody h3 {
+  margin: 22px 0 7px;
+  font: 22px Georgia;
+  color: #ffe1a3;
+}
+#vBody p {
+  color: #d2def2;
+}
+#vBody a {
+  color: #87ebff;
+}
+#vBody button {
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
+  border-radius: 8px;
+  margin: 5px 0;
+  background: #ffffff07;
+}
+#vBody button:hover {
+  background: #ffffff20;
+}
+#vBody b {
+  color: #ffda8f;
+}
+#vBody .formula {
+  font: 20px Georgia;
+  background: #020920aa;
+  border-left: 2px solid #ffdc91;
+  padding: 13px;
+}
+#goFallback {
+  margin: 0 auto 8px;
+}
+@media (max-width: 850px) {
+  #stops {
+    position: absolute;
+    top: 45px;
+    left: 50%;
+    transform: translateX(-50%);
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  #voyage .vnav {
+    top: 12px;
+  }
+  #voyage button,
+  #stops button,
+  #vActions button,
+  #vActions input {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+  #skyNote {
+    top: 104px;
+    font-size: 11px;
+  }
+  #deck {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    bottom: 14px;
+  }
+  #helm {
+    max-width: 100%;
+  }
+  #helm > div {
+    justify-content: flex-start;
+  }
+  #vText {
+    font-size: 13px;
+  }
+  #vTitle {
+    font-size: 26px;
+    margin: 4px 0;
+  }
+  #vActions {
+    margin: 0 0 7px;
+  }
+}
+@media (max-width: 400px) {
+  #stops button,
+  #voyage button,
+  #vActions button {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  #vTitle {
+    font-size: 22px;
+  }
+}
+@media (max-height: 540px) {
+  #skyNote,
+  #stops,
+  #vCap {
+    display: none;
+  }
+  #deck {
+    flex-direction: row;
+    align-items: end;
+    bottom: 8px;
+  }
+  #helm {
+    max-width: 49%;
+  }
+  #vText {
+    font-size: 11px;
+  }
+  #vTitle {
+    font-size: 21px;
+  }
+  #voyage button,
+  #vActions button {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  #voyage .vnav {
+    top: 6px;
+  }
+}

@@ -2,6 +2,7 @@
 const PathLab = (() => {
   function choose(n, k) {
     if (k < 0 || k > n) return 0;
+    k = Math.min(k, n - k);
     let v = 1;
     for (let i = 1; i <= k; i++) v = (v * (n - i + 1)) / i;
     return v;
