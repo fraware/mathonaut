@@ -1,15 +1,21 @@
 # Mathonaut
 
+**[Open Mathonaut on GitHub Pages ↗](https://fraware.github.io/mathonaut/)** · [Universe](https://fraware.github.io/mathonaut/#universe) · [Proof](https://fraware.github.io/mathonaut/#proof) · [Research frontier](https://fraware.github.io/mathonaut/#frontier)
+
 **A mathematical universe you can fly through.**
 
 Explore fifteen mathematical worlds in WebGL. The ten starting worlds include a vibrating string, a torus link, a projected hypercube and a graph. Experiments open five more destinations.
 
+## GitHub Pages
+
+The publishing source is `main` → `/docs` under **Settings → Pages → Deploy from a branch**. Edit the site in `docs/` and keep asset URLs relative to the project path. The empty `.nojekyll` file keeps the static files unchanged.
+
 ## Run locally
 
-Serve the public directory with Python 3 and visit http://localhost:8000.
+Serve the `docs` directory with Python 3 and visit http://localhost:8000.
 
 ```sh
-python3 -m http.server 8000 --directory public
+python3 -m http.server 8000 --directory docs
 ```
 
 With Node.js 20 or later, run the checks and generate a clean static release.
@@ -21,7 +27,7 @@ node tests/voyage.cjs
 node tools/build.mjs
 ```
 
-The build copies public into dist. Deploy only the contents of dist. No package install, API keys or database are needed. Three.js r160 is vendored with its MIT notice. The sky texture is included. The optional generator in tools emits raw 4096 by 2048 RGB pixels on stdout.
+The optional build copies `docs/` into `dist/` for local verification. GitHub Pages serves `docs/` directly. No package install, API keys or database are needed. Three.js r160 is vendored with its MIT notice. The sky texture is included. The optional generator in tools emits raw 4096 by 2048 RGB pixels on stdout.
 
 ## First flight
 
@@ -45,7 +51,7 @@ The passage settings are designed discovery prompts. The scenery and travel dist
 
 ## Development
 
-The independent counting model and interactive diagram live in public/paths.js. Edit public/atlas.js for world geometry, sound and navigation. The interface lives in public/index.html and public/atlas.css. The automated checks cover static assets, binary words, binomial normalization, discovery and storage behavior, graph degrees, rotation norms and Fourier coefficients against quadrature. Test camera controls, audio and discovery paths manually in a WebGL-enabled browser before release.
+The independent counting model and interactive diagram live in docs/paths.js. Edit docs/atlas.js for world geometry, sound and navigation. The interface lives in docs/index.html and docs/atlas.css. The automated checks cover static assets, binary words, binomial normalization, discovery and storage behavior, graph degrees, rotation norms and Fourier coefficients against quadrature. Test camera controls, audio and discovery paths manually in a WebGL-enabled browser before release.
 
 Use `#paths` to open the lab directly or `#path=1100&heads=50` to load a specific experiment. The link encodes only bits and the heads percentage. It does not grant site access.
 
@@ -61,4 +67,4 @@ Run `node tests/voyage.cjs` to validate references, every displayed split and an
 
 ### Classification data
 
-[MSC2020](https://msc2020.org/) © 2020 Mathematical Reviews and zbMATH, CC BY-NC-SA. The separate public/msc.json dataset retains those terms. It contains simplified titles, editorial short field names and extracted references from MSC_2020.tex. The original file SHA-256 is recorded in the dataset. These terms apply to the classification data. No endorsement is implied.
+[MSC2020](https://msc2020.org/) © 2020 Mathematical Reviews and zbMATH, CC BY-NC-SA. The separate docs/msc.json dataset retains those terms. It contains simplified titles, editorial short field names and extracted references from MSC_2020.tex. The original file SHA-256 is recorded in the dataset. These terms apply to the classification data. No endorsement is implied.

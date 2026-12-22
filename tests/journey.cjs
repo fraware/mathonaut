@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs"),
   vm = require("node:vm");
-const { choose, trace, probability } = require("../public/paths.js");
+const { choose, trace, probability } = require("../docs/paths.js");
 for (let n = 4; n <= 8; n++) {
   const totals = Array(n + 1).fill(0);
   for (let i = 0; i < 2 ** n; i++) {
@@ -20,7 +20,7 @@ for (let n = 4; n <= 8; n++) {
   }
 }
 // Real Three.js object graph, stubbed DOM and GPU. No visual assertions here.
-const THREE = require("../public/vendor/three.min.js");
+const THREE = require("../docs/vendor/three.min.js");
 class Element {
   constructor() {
     this.style = { setProperty() {} };
@@ -100,7 +100,7 @@ function boot(blocked = false) {
   });
   const run = (s) => vm.runInContext(s, context);
   for (const file of ["paths", "atlas"])
-    run(fs.readFileSync("public/" + file + ".js", "utf8"));
+    run(fs.readFileSync("docs/" + file + ".js", "utf8"));
   return { run, get };
 }
 const { run, get } = boot();

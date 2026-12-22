@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
-const { occurrences, partition } = require("../public/voyage.js");
-const { choose } = require("../public/paths.js");
-const { entries, labels } = require("../public/msc.json");
+const { occurrences, partition } = require("../docs/voyage.js");
+const { choose } = require("../docs/paths.js");
+const { entries, labels } = require("../docs/msc.json");
 assert.equal(Object.keys(entries).length, 6603);
 assert.equal(Object.keys(labels).length, 63);
 let references = 0;

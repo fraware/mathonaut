@@ -1,14 +1,14 @@
 import { readFileSync, existsSync } from "node:fs";
 import assert from "node:assert/strict";
 import { Script, runInNewContext } from "node:vm";
-const code = readFileSync("public/atlas.js", "utf8");
+const code = readFileSync("docs/atlas.js", "utf8");
 new Script(code);
-const page = readFileSync("public/index.html", "utf8");
+const page = readFileSync("docs/index.html", "utf8");
 for (const [, file] of page.matchAll(/(?:src|href)="\.\/([^"]+)"/g))
-  assert.ok(existsSync("public/" + file), file);
+  assert.ok(existsSync("docs/" + file), file);
 const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 assert.equal(ids.length, new Set(ids).size);
-assert.ok(existsSync("public/sky.jpg"));
+assert.ok(existsSync("docs/sky.jpg"));
 // Exercise the pure production routines without a browser or graphics driver.
 function block(start, end) {
   const a = code.indexOf(start),
