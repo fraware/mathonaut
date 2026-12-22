@@ -964,12 +964,29 @@ function phaseAngle(t) {
   );
 }
 
+// A rigid change of basis frames the string and its two neighbors on arrival.
+const cloud = Relations.worldLayout().map((p) => V(...p));
+const back = cloud[8]
+  .clone()
+  .normalize()
+  .add(cloud[1].clone().normalize())
+  .normalize()
+  .negate();
+const right = cloud[8]
+  .clone()
+  .normalize()
+  .sub(cloud[1].clone().normalize())
+  .normalize();
+const upAxis = back.clone().cross(right);
+const skyPositions = cloud.map((p) =>
+  V(p.dot(right), p.dot(upAxis), p.dot(back)),
+);
 const worlds = W.map((w, i) => {
   let root = group(scene),
     spin = group(root),
     g = group(spin),
     base = group(root);
-  root.position.set(...w[3]);
+  root.position.copy(skyPositions[i]);
   root.scale.setScalar(w[4]);
   root.rotation.y = Math.atan2(
     home.x - root.position.x,
@@ -1022,24 +1039,65 @@ const worlds = W.map((w, i) => {
   };
 });
 const paths = group(scene);
-for (let [i, j] of [
-  [0, 3],
-  [0, 4],
-  [5, 1],
-  [6, 2],
-  [1, 8],
-  [8, 7],
-  [7, 9],
-  [9, 2],
-]) {
-  let a = worlds[i].root.position.clone().add(V(0, -2.55, 0)),
-    b = worlds[j].root.position.clone().add(V(0, -2.55, 0)),
-    m = a.clone().lerp(b, 0.5);
-  m.y -= 1.65;
-  m.z += 3;
-  const path = new T.QuadraticBezierCurve3(a, m, b);
-  line(paths, path.getPoints(90), 0x6bbfee, 0.34);
-  dots(paths, path.getPoints(85), 0xcef0ff, 0.032, 0.78);
+const bridges3d = Relations.bridges.map(([i, j, reason]) => {
+  const a = skyPositions[i],
+    b = skyPositions[j],
+    v = b.clone().sub(a).normalize();
+  const across = v
+      .clone()
+      .cross(V(0, 1, 0))
+      .normalize(),
+    normal = v.clone().cross(across);
+  const tunnel = group(paths),
+    mid = a.clone().lerp(b, 0.5).addScaledVector(normal, 1.3);
+  const path = new T.QuadraticBezierCurve3(a, mid, b);
+  const ink = W[i]?.[2] || "#95eeff";
+  const stream = line(tunnel, path.getPoints(80), ink, 0.18);
+  const particles = mist(
+    tunnel,
+    series(40, () => V()),
+    ink,
+    0.15,
+    0.78,
+  );
+  particles.frustumCulled = false;
+  for (let h of [-1, 1]) {
+    const strand = line(
+      tunnel,
+      series(90, (t) =>
+        path
+          .getPoint(t)
+          .addScaledVector(across, h * 0.34 * s(3 * pi * t))
+          .addScaledVector(normal, h * 0.34 * c(3 * pi * t)),
+      ),
+      ink,
+      0.12,
+    );
+  }
+  return { i, j, path, tunnel, stream, particles, reason };
+});
+function flowLinks() {
+  if (cruise) return;
+  for (let { i, j, path, tunnel, stream, particles } of bridges3d) {
+    tunnel.visible = !!(
+      bodies[i].visible &&
+      bodies[j].visible &&
+      (pilot || (j < 10 && i < 10))
+    );
+    if (!tunnel.visible) continue;
+    const focus = pilot?.focus ?? (current < 0 ? 7 : current);
+    const lit = focus === i || focus === j;
+    stream.material.opacity = lit ? 0.6 : 0.08;
+    particles.visible = lit;
+    if (!lit) continue;
+    const a = particles.geometry.attributes.position;
+    for (let q = 0; q < 40; q++) {
+      const x = (q / 40 + time * 0.13) % 1,
+        p = path.getPoint(focus === i ? x : 1 - x);
+      a.setXYZ(q, p.x, p.y, p.z);
+    }
+    a.needsUpdate = true;
+  }
 }
 let tick = { value: 0 },
   knotTrack;
@@ -2120,7 +2178,7 @@ for (let n = 0; n < finds.length; n++) {
   let g = group(freeSpace),
     art = group(g),
     f = finds[n];
-  g.position.set(...f[3]);
+  g.position.copy(skyPositions[n + 10]);
   g.visible = false;
   g.quaternion.copy(face(home, g.position));
   bodies.push(g);
@@ -2552,7 +2610,7 @@ function enterFree() {
   walk = 0;
   pilot = { focus: i, velocity: V(), route: null, thrust: 0, scroll: 0 };
   freeSpace.visible = true;
-  paths.visible = false;
+  paths.visible = true;
   for (let n of [7, 3, 6]) reveal(n);
   selectBody(i);
   ui();
@@ -2632,12 +2690,16 @@ function drift(dt) {
   let h = 1 - Math.exp(-dt * 7);
   if (p.route) {
     let f = p.route;
+    if (f.reason) $("message6").textContent = f.reason;
     f.t += dt;
     let t = clamp(f.t / f.span, 0, 1);
     cam.position.copy(f.path.getPointAt(ease(t)));
     cam.quaternion.slerpQuaternions(f.q, f.end, ease(Math.min(1, t * 1.86)));
     warp(t);
-    if (t === 1) p.route = null;
+    if (t === 1) {
+      p.route = null;
+      describe(p.focus);
+    }
   } else {
     warp(0);
     let boost = k("ShiftLeft") || k("ShiftRight");
@@ -2735,6 +2797,46 @@ const labels6 = titles.map((title, i) => {
   return b;
 });
 $("free6").onclick = $("release6").onclick = enterFree;
+$("links10").onclick = () => {
+  const focus = pilot.focus;
+  dialog(
+    titles[focus],
+    '<p>Fly along a mathematical connection. The lights mark paths from your current world.</p><div id="neighbors10"></div>',
+  );
+  for (const link of bridges3d) {
+    const { i, j, reason, path } = link;
+    if (i !== focus && j !== focus) continue;
+    const to = i === focus ? j : i,
+      open = bodies[to].visible;
+    const b = document.createElement("button"),
+      strong = document.createElement("strong"),
+      small = document.createElement("small");
+    strong.textContent = (open ? "↗ " : "◇ ") + titles[to];
+    strong.style.color = freeColors[to];
+    small.textContent =
+      reason + (open ? "" : " Visit the unlocking experiment.");
+    b.append(strong, small);
+    $("neighbors10").append(b);
+    b.onclick = () => {
+      $("modal").close();
+      if (!open) {
+        if (to >= 13) PathLab.open();
+        else glide([7, 3, 6][to - 10]);
+        return;
+      }
+      glide(to);
+      const f = pilot.route,
+        points = [cam.position.clone()];
+      // Follow the same quadratic arc as the luminous path, then frame the destination.
+      for (let t of [0.06, 0.26, 0.45, 0.6])
+        points.push(path.getPoint(focus === i ? t : 1 - t));
+      points.push(f.path.points.at(-1));
+      f.path = new T.CatmullRomCurve3(points);
+      f.span = clamp(f.path.getLength() / 5, 2.4, 8);
+      f.reason = reason;
+    };
+  }
+};
 $("count6").onclick = () => {
   dialog("Flight atlas", '<p id="log8"></p><div id="list6"></div>');
   $("log8").textContent =
@@ -3335,7 +3437,7 @@ canvas.onpointercancel = (e) => {
 };
 function approach(v) {
   cam.translateZ(v);
-  cam.position.clampLength(0, 45);
+  cam.position.clampLength(0, 95);
   let i = worlds.findIndex(
     (o) => o.root.position.distanceTo(cam.position) < 3.15,
   );
@@ -3562,6 +3664,7 @@ function frame() {
       }
     }
   });
+  flowLinks();
   if (pilot) bearing();
   render.render(scene, cam);
   requestAnimationFrame(frame);

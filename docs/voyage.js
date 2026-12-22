@@ -203,58 +203,201 @@ if (typeof document !== "undefined")
         depth,
       ];
     }
+    let graph,
+      points,
+      goal,
+      shell = false,
+      route = [],
+      flight = null,
+      depMode = false;
+    const blocked = new Set();
     function buildMap() {
-      fields = Object.keys(records)
-        .filter(major)
-        .map((id, j) => {
-          const angle = j * 2.39996,
-            r = 0.13 + Math.sqrt(j / 63) * 0.92;
-          const count = Object.keys(records).filter(
-            (x) => field(x) === id,
-          ).length;
-          return {
-            id,
-            p: [
-              Math.cos(angle) * r * 1.35,
-              Math.sin(angle) * r,
-              0.56 * Math.sin(3 * angle),
-            ],
-            color: tint[j % 6],
-            stars: Array.from({ length: count }, (_, l) => [
-              l * 2.4,
-              0.15 + Math.sqrt(rnd()),
-              rnd() - 0.5,
-            ]),
-          };
-        });
+      graph = Relations.subjects(records);
+      points = Relations.layout(graph).map((p) => p.map((x) => x * 0.87));
+      goal = points;
+      fields = graph.ids.map((id, j) => ({
+        id,
+        p: points[j].slice(),
+        color: tint[j % 6],
+        stars: Array.from({ length: graph.counts.get(id) }, (_, l) => [
+          l * 2.4,
+          0.15 + Math.sqrt(rnd()),
+          rnd() - 0.5,
+        ]),
+      }));
       updatePoints();
     }
     function updatePoints() {
       const kids = Object.keys(records).filter((id) => parent(id) === selected);
       const ids = kids.length ? kids : records[selected][1];
+      // Project each branch toward the subjects referenced by its descendants.
+      const center = points[graph.ids.indexOf(field(selected))];
+      const vectors = new Map(ids.map((id) => [id, [0, 0, 0]]));
+      for (const [code, [, refs]] of Object.entries(records)) {
+        const v = vectors.get(code) || vectors.get(parent(code));
+        if (!v) continue;
+        for (const ref of refs) {
+          const dest = points[graph.ids.indexOf(field(ref))];
+          for (let k = 0; k < 3; k++) v[k] += dest[k] - center[k];
+        }
+      }
       scenePoints = ids.map((id, j) => {
         const angle = j * 2.39996,
-          r = 0.37 + 0.63 * Math.sqrt((j + 0.2) / ids.length);
+          r = 0.37 + 0.63 * Math.sqrt((j + 0.2) / ids.length),
+          v = vectors.get(id),
+          d = Math.hypot(...v);
+        const base = [
+          Math.cos(angle) * r * 1.22,
+          Math.sin(angle) * r,
+          0.38 * Math.sin(2 * angle),
+        ];
         return {
           id,
-          p: [
-            Math.cos(angle) * r * 1.22,
-            Math.sin(angle) * r,
-            0.38 * Math.sin(2 * angle),
-          ],
+          p: d ? base.map((x, k) => 0.59 * x + (0.52 * v[k]) / d) : base,
         };
       });
     }
-    function drawMap(u, scale) {
+    function aim(id) {
+      selected = id;
+      updatePoints();
+      goal = shell ? Relations.shells(graph, points, id) : points;
+      panel();
+    }
+    function selectStar(id) {
+      flight = null;
+      auto = false;
+      route = [];
+      if (id === selected) chooseTopic(id);
+      else aim(id);
+    }
+    function navigate(a, b, mode = "weighted") {
+      route = graph[mode].route(a, b);
+      if (!route.length) return;
+      shell = mode === "hops";
+      auto = false;
+      el("vPane").hidden = true;
+      flight = slow || a === b ? null : 0;
+      aim(flight === null ? b : a);
+    }
+    function planner() {
+      const root = pane(
+        "Chart a flight",
+        "<p>Follow MSC cross-references in either direction. Stronger links cost less in the weighted map. Choose hops to minimize the number of crossings.</p>",
+      );
+      const menus = ["From", "To"].map((name, i) => {
+        const l = document.createElement("label"),
+          s = document.createElement("select");
+        l.textContent = name;
+        for (const id of graph.ids)
+          s.add(new Option(id.slice(0, 2) + "  " + label(id), id));
+        s.value = i
+          ? field(selected) === "60-XX"
+            ? "18-XX"
+            : "60-XX"
+          : field(selected);
+        l.append(s);
+        root.append(l);
+        return s;
+      });
+      for (const [name, mode] of [
+        ["Weighted flight", "weighted"],
+        ["Fewest hops", "hops"],
+      ])
+        button(root, name, () =>
+          navigate(menus[0].value, menus[1].value, mode),
+        );
+    }
+    function evidence() {
+      const root = pane(
+        "Where the links come from",
+        "<p>Arrows follow the original references. A crossing can be flown either way. Pick an entry to explore it.</p>",
+      );
+      const start = field(selected);
+      const pairs =
+        route.length > 1
+          ? route.slice(1).map((id, j) => [route[j], id])
+          : graph.adj.get(start).map(([id]) => [start, id]);
+      for (const [a, b] of pairs) {
+        const e = graph.links.get(Relations.key(a, b)),
+          details = document.createElement("details"),
+          head = document.createElement("summary");
+        head.textContent = label(a) + " ↔ " + label(b) + " · " + e.refs.length;
+        details.append(head);
+        root.append(details);
+        if (route.length > 1) details.open = true;
+        button(details, "Fly to " + label(b), () => navigate(a, b, "hops"));
+        for (const [src, dst] of e.refs) {
+          const p = document.createElement("p");
+          details.append(p);
+          button(p, src, () => chooseTopic(src));
+          p.append(" → ");
+          button(p, dst, () => chooseTopic(dst));
+          p.append(
+            document.createElement("br"),
+            label(src) + " → " + label(dst),
+          );
+        }
+      }
+    }
+    function drawMap(u) {
+      const focusId = field(selected),
+        via = new Set(
+          route.slice(1).map((id, j) => Relations.key(route[j], id)),
+        );
       const gal = fields
-        .map((f) => ({ ...f, q: locate(f.p, width < 660 ? 0.72 : 1) }))
+        .map((f) => ({ ...f, q: locate(f.p, width < 660 ? 0.86 : 1.1) }))
         .sort((a, b) => a.q[2] - b.q[2]);
-      const focus = gal.find((f) => f.id === field(selected)),
+      const lookup = new Map(gal.map((f) => [f.id, f]));
+      if (flight !== null) {
+        const j = Math.min(route.length - 2, Math.floor(flight)),
+          t = flight - j,
+          mix = t * t * (3 - 2 * t);
+        const strength = Math.min(
+          1,
+          flight * 3,
+          (route.length - 1 - flight) * 3,
+        );
+        const a = lookup.get(route[j]).q,
+          b = lookup.get(route[j + 1]).q;
+        const X = a[0] + (b[0] - a[0]) * mix,
+          Y = a[1] + (b[1] - a[1]) * mix;
+        for (const { q } of gal) {
+          q[0] = cx + (q[0] - cx - (X - cx) * strength) * (1 + strength * 1.45);
+          q[1] = cy + (q[1] - cy - (Y - cy) * strength) * (1 + strength * 1.45);
+        }
+      }
+      const focus = lookup.get(focusId),
         used = [];
+      for (const { a, b, refs } of graph.edges) {
+        const lit = via.has(Relations.key(a, b)),
+          near = !via.size && (a === focusId || b === focusId);
+        if (!lit && !near && refs.length < 5) continue;
+        const [x, y] = lookup.get(a).q,
+          [X, Y] = lookup.get(b).q;
+        const col = lit ? gold : ice;
+        line(
+          x,
+          y,
+          X,
+          Y,
+          col,
+          u * (lit ? 0.91 : near ? 0.33 : 0.079),
+          lit ? 2.3 : near ? 1.1 : 0.7,
+        );
+        if (lit || near) {
+          let t = (clock * 0.23 + refs.length * 0.137) % 1;
+          if (lit ? route.indexOf(b) < route.indexOf(a) : b === focusId)
+            t = 1 - t;
+          const px = x + (X - x) * t,
+            py = y + (Y - y) * t;
+          halo(px, py, lit ? 16 : 6, col, u * 0.75);
+          dot(px, py, lit ? 2.8 : 1.25, col, u);
+        }
+      }
       for (const f of gal) {
         const [x, y, d] = f.q,
           hot = f === focus,
-          col = hot ? gold : f.color;
+          col = hot || route.includes(f.id) ? gold : f.color;
         const r = (hot ? 30 : 14) * d * Math.min(1.3, radius / 165);
         halo(x, y, r * 2.2, col, u * 0.7);
         ctx.fillStyle = col;
@@ -266,9 +409,13 @@ if (typeof document !== "undefined")
           ctx.fillRect(x + dx, y + dy, 1.1 * d, 1.1 * d);
         }
         dot(x, y, hot ? 4 : 2.1 * d, "#fff8df", u);
-        pick(x, y, Math.max(11, 14 * d), () => chooseTopic(f.id));
+        pick(x, y, Math.max(11, 14 * d), () => selectStar(f.id));
       }
-      for (const f of [focus, ...gal.reverse()]) {
+      for (const f of new Set([
+        focus,
+        ...route.map((id) => lookup.get(id)),
+        ...gal.reverse(),
+      ])) {
         const [x, y, d] = f.q,
           hot = f === focus;
         const t = label(f.id),
@@ -295,7 +442,7 @@ if (typeof document !== "undefined")
           u,
           hot ? "Georgia" : "system-ui",
         );
-        pick(x, y + 17, 14, () => chooseTopic(f.id));
+        pick(x, y + 17, 14, () => selectStar(f.id));
       }
     }
     function drawField(u) {
@@ -402,7 +549,66 @@ if (typeof document !== "undefined")
       focusWord = "";
       markTime = clock;
     }
+    function toggleStep(id) {
+      if (id === "pascal") return;
+      if (blocked.has(id)) blocked.delete(id);
+      else blocked.add(id);
+      auto = false;
+      panel();
+    }
+    function drawDependencies(u) {
+      const state = Relations.evaluate(blocked),
+        pos = new Map(),
+        layers = new Map();
+      for (const [id, { depth }] of state) {
+        if (!layers.has(depth)) layers.set(depth, []);
+        layers.get(depth).push(id);
+      }
+      for (const [d, ids] of layers)
+        ids.forEach((id, j) =>
+          pos.set(id, [
+            cx + (j - (ids.length - 1) / 2) * Math.min(width * 0.48, 360),
+            cy + radius * 1.72 * (d / (layers.size - 1) - 0.5),
+          ]),
+        );
+      for (const [id, , alts] of Relations.proof) {
+        const [x, y] = pos.get(id);
+        for (const src of alts.flat()) {
+          const [X, Y] = pos.get(src),
+            lit = state.get(src).ways && !blocked.has(id);
+          line(X, Y, x, y, ice, u * (lit ? 0.6 : 0.15), 1.5);
+          if (lit) {
+            const t = clock % 1;
+            dot(X + (x - X) * t, Y + (y - Y) * t, 2, gold, u);
+          }
+        }
+      }
+      for (const [id, name] of Relations.proof) {
+        const [x, y] = pos.get(id),
+          lit = state.get(id).ways,
+          col = blocked.has(id)
+            ? "#ff9988"
+            : lit
+              ? id === "pascal"
+                ? gold
+                : ice
+              : "#798395";
+        halo(x, y, lit ? 31 : 12, col, u * 0.7);
+        dot(x, y, 5, col, u);
+        text(
+          x,
+          y + 15,
+          (blocked.has(id) ? "× " : "") + name,
+          col,
+          width < 650 ? 11 : 14,
+          u,
+        );
+        if (id !== "pascal")
+          pick(x, y + 6, Math.min(26, radius * 0.21), () => toggleStep(id));
+      }
+    }
     function drawProof(u) {
+      if (depMode) return drawDependencies(u);
       const small = width < 640,
         spread = Math.min(width * 0.232, radius * 1.14);
       groups.forEach((g, b) => {
@@ -587,6 +793,24 @@ if (typeof document !== "undefined")
       prev = now;
       if (!el("vPane").hidden) dt = 0;
       if (spin && !slow) clock += dt;
+      if (stage === 0) {
+        for (const [j, f] of fields.entries())
+          for (let k = 0; k < 3; k++)
+            f.p[k] +=
+              (goal[j][k] - f.p[k]) * (slow ? 1 : 1 - Math.exp(-dt * 5));
+        if (flight !== null && spin) {
+          flight += dt * 0.42;
+          const id = route[Math.min(route.length - 1, Math.round(flight))];
+          if (flight >= route.length - 1) {
+            flight = null;
+            aim(id);
+          } else if (selected !== id) {
+            selected = id;
+            updatePoints();
+            panel();
+          }
+        }
+      }
       if (auto && performance.now() > deadline && el("vPane").hidden) {
         if (stage === 4) {
           auto = false;
@@ -641,7 +865,7 @@ if (typeof document !== "undefined")
         }
         if (off > 0 && i === 0 && fields.length) {
           const f = fields.find((f) => f.id === field(selected)),
-            [x, y] = locate(f.p, width < 660 ? 0.72 : 1);
+            [x, y] = locate(f.p, width < 660 ? 0.86 : 1.1);
           ctx.translate((cx - x) * off, (cy - y) * off);
         }
         [drawMap, drawField, drawTriangle, drawProof, drawFront][i](alpha);
@@ -659,6 +883,15 @@ if (typeof document !== "undefined")
       auto = touring;
       deadline = performance.now() + 6500;
       stage = clamp(i, 0, 4);
+      flight = null;
+      route = [];
+      depMode = false;
+      blocked.clear();
+      if (stage === 0) {
+        selected = field(selected);
+        updatePoints();
+        goal = shell ? Relations.shells(graph, points, selected) : points;
+      }
       if (stage === 3) {
         resetProof();
         markTime += Math.min(1.7, Math.abs(stage - z) * 0.73);
@@ -708,15 +941,62 @@ if (typeof document !== "undefined")
         "Full proof",
         "Research",
       ][stage];
+      const strip = el("routeStrip");
+      strip.hidden = stage !== 0 || route.length < 2;
+      strip.replaceChildren();
       if (stage === 0) {
-        cap.textContent = "MSC2020   /   63 subjects   ·   6,603 entries";
-        title.textContent = "The mathematical universe";
+        const id = field(selected),
+          count = graph.adj.get(id).length;
+        cap.textContent = "MSC2020   /   63 subjects   ·   567 links";
+        title.textContent = label(id);
         body.textContent =
-          "Choose a cluster or follow a single question. How many different paths lead to the same point?";
+          route.length > 1 && !shell
+            ? "Gold traces the weighted route. Open References to see the entries behind each crossing."
+            : shell
+              ? "Each spherical layer is one more link from " +
+                label(flight === null ? id : route[0]) +
+                ". Drag to see depth."
+              : count +
+                " subjects link directly to this field. Select a star to light its neighbors. Select it again to enter.";
         note.textContent =
-          "Drag to orbit  ·  Scroll to fly  ·  Choose a star to enter its field";
-        control("05  Combinatorics", () => chooseTopic("05-XX"));
-        control("18  Categories", () => chooseTopic("18-XX"));
+          route.length > 1
+            ? ""
+            : "Drag to orbit  ·  Scroll to fly  ·  Gold marks your position";
+        control("Plot route", planner);
+        control(
+          shell ? "Global map" : "Hop layers",
+          () => {
+            flight = null;
+            route = [];
+            shell = !shell;
+            aim(id);
+          },
+          shell,
+        );
+        control("References", evidence);
+        if (route.length > 1) {
+          route.forEach((v, j) => {
+            if (j) strip.append(" → ");
+            button(
+              strip,
+              short(label(v), width < 660 ? 11 : 24),
+              () => {
+                flight = null;
+                aim(v);
+              },
+              v === id,
+            );
+          });
+          if (!slow)
+            button(strip, flight === null ? "Replay" : "Stop", () => {
+              if (flight !== null) {
+                flight = null;
+                aim(id);
+              } else
+                navigate(route[0], route.at(-1), shell ? "hops" : "weighted");
+            });
+        } else
+          control("Categories → Probability", () => navigate("18-XX", "60-XX"));
       } else if (stage === 1) {
         const kids = Object.keys(records).filter(
           (id) => parent(id) === selected,
@@ -783,6 +1063,45 @@ if (typeof document !== "undefined")
           panel();
         });
       } else if (stage === 3) {
+        control(depMode ? "Bit split" : "Proof routes", () => {
+          depMode = !depMode;
+          panel();
+        });
+        if (depMode) {
+          const ways = Relations.evaluate(blocked).get("pascal").ways;
+          cap.textContent = "Pascal’s identity   /   Dependencies";
+          title.textContent = ways + " of 2 arguments available";
+          body.textContent = ways
+            ? "Follow the partition on the left or count orderings on the right. Toggle a step to test what depends on it."
+            : "Both routes are blocked. The identity still holds. Restore a step to recover an argument.";
+          note.textContent =
+            "Select a step to remove or restore it  ·  Red marks a removed step";
+          control("Steps", () => {
+            const root = pane(
+              "Two proofs of Pascal’s identity",
+              "<p>Toggle a premise or step. The two branches are alternatives.</p>",
+            );
+            for (const [id, name, , explanation] of Relations.proof) {
+              if (id !== "pascal")
+                button(
+                  root,
+                  (blocked.has(id) ? "Restore " : "Remove ") + name,
+                  () => {
+                    toggleStep(id);
+                    el("vPane").hidden = true;
+                  },
+                );
+              const p = document.createElement("p");
+              p.textContent = explanation;
+              root.append(p);
+            }
+          });
+          control("Restore all", () => {
+            blocked.clear();
+            panel();
+          });
+          return;
+        }
         cap.textContent = "Proof   /   Pascal’s identity";
         title.textContent =
           C(n, k) + " = " + groups[0].length + " + " + groups[1].length;
@@ -913,7 +1232,7 @@ if (typeof document !== "undefined")
       if (stage === 0)
         pane(
           "Reading the sky",
-          '<p>Each cluster is one subject. Its stars count classification entries, including branch headings. This is a map of published mathematical subjects. Positions, sizes and colors are editorial. Proximity does not imply a theorem depends on another.</p><p>MSC2020 © 2020 Mathematical Reviews and zbMATH. Display names simplified and references extracted from the TeX edition. The classification data retain the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA</a> terms. <a href="https://msc2020.org/" target="_blank" rel="noopener">Project and sources ↗</a></p><p>The index navigates every entry. This edition includes one complete proof expedition through 05A10 and 11B65.</p>',
+          '<p>Each cluster is one subject. Its stars count classification entries, including branch headings. This is a map of published mathematical subjects. Subjects are linked by 2,628 cross-subject references. A link with m references costs 1/√(1 + log₂ m). The 3D layout approximates weighted shortest distances by minimizing relative errors. Hop layers instead use unweighted graph distance as radius. Projection distorts distances. Only strong, selected or routed links are drawn. Colors are decorative. Proximity does not imply a theorem depends on another.</p><p>MSC2020 © 2020 Mathematical Reviews and zbMATH. Display names simplified and references extracted from the TeX edition. The classification data retain the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA</a> terms. <a href="https://msc2020.org/" target="_blank" rel="noopener">Project and sources ↗</a></p><p>The index navigates every entry. This edition includes one complete proof expedition through 05A10 and 11B65.</p>',
         );
       if (stage === 1) {
         let root = pane(selected, "");
@@ -1095,6 +1414,17 @@ if (typeof document !== "undefined")
       auto = false;
     };
     function deep() {
+      if (location.hash === "#connections")
+        launch().then(() => {
+          if (graph) navigate("18-XX", "60-XX");
+        });
+      if (location.hash === "#dependencies")
+        launch(3).then(() => {
+          if (graph) {
+            depMode = true;
+            panel();
+          }
+        });
       if (location.hash === "#universe") launch();
       if (location.hash === "#proof") launch(3);
       if (location.hash === "#frontier") launch(4).then(() => setTarget(3003));

@@ -99,7 +99,7 @@ function boot(blocked = false) {
     },
   });
   const run = (s) => vm.runInContext(s, context);
-  for (const file of ["paths", "atlas"])
+  for (const file of ["relations", "paths", "atlas"])
     run(fs.readFileSync("docs/" + file + ".js", "utf8"));
   return { run, get };
 }

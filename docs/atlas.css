@@ -1061,3 +1061,20 @@ progress::-webkit-progress-value {
     font-size: 11px;
   }
 }
+#neighbors10 button {
+  border-radius: 16px;
+  width: 100%;
+  margin: 5px 0;
+  align-items: flex-start;
+  flex-direction: column;
+  text-align: left;
+  gap: 4px;
+  padding: 14px;
+}
+#neighbors10 strong {
+  font: 20px Georgia;
+}
+#neighbors10 small {
+  font-size: 13px;
+  color: #d9eaff;
+}

@@ -280,3 +280,54 @@
     top: 6px;
   }
 }
+#routeStrip:not([hidden]) {
+  position: absolute;
+  top: 84px;
+  left: 2%;
+  right: 2%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #90bdda;
+}
+#routeStrip button {
+  font-size: 12px;
+  padding: 6px 11px;
+  background: #071328dd;
+}
+#routeStrip button.selected {
+  color: #ffdc95;
+  border-color: #ffc884;
+}
+#vBody select {
+  display: block;
+  width: 100%;
+  margin: 6px 0 16px;
+  padding: 12px;
+  color: #dfefff;
+  border: 1px solid #536585;
+  background: #0d1832;
+  border-radius: 8px;
+}
+#vBody summary {
+  cursor: pointer;
+  padding: 9px;
+  color: #93e5ff;
+}
+@media (max-width: 850px) {
+  #routeStrip:not([hidden]) {
+    top: 94px;
+    gap: 3px;
+  }
+  #routeStrip button {
+    font-size: 11px;
+    padding: 5px;
+  }
+}
+@media (max-height: 540px) {
+  #routeStrip:not([hidden]) {
+    top: 45px;
+  }
+}

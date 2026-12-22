@@ -6,6 +6,14 @@
 
 Explore fifteen mathematical worlds in WebGL. The ten starting worlds include a vibrating string, a torus link, a projected hypercube and a graph. Experiments open five more destinations.
 
+## Navigate the geometry
+
+- [Fly from category theory to probability](https://fraware.github.io/mathonaut/#connections). Choose **References** to inspect the directed MSC entries behind each leg. **Plot route** compares weighted paths with routes using the fewest crossings. **Hop layers** centers the selected subject and makes each spherical radius proportional to the minimum number of links.
+- In **Free flight**, open **Connections** to follow a luminous arc through a model. Each of the 21 connections explains a mathematical relationship between two of the 15 worlds. These are curated teaching choices.
+- [Take apart two proofs of Pascal’s identity](https://fraware.github.io/mathonaut/#dependencies). Remove a step and follow the loss of downstream arguments. Both branches share a starting definition. The experiment tracks available derivations in this diagram only. It is not a formal proof checker.
+
+The map aggregates 2,628 directed cross-subject MSC references into 567 undirected pairs. A pair with m references costs 1/√(1 + log₂ m). This heuristic favors frequently linked fields and can favor large subjects. The world graph instead assigns unit cost to every link. A deterministic 3D stress layout fits shortest-path lengths in each graph. Screen distances are approximate. Subtopics blend a spacing pattern with the directions of outgoing references. In the proof diagram, depth follows the longest chain of prerequisites.
+
 ## GitHub Pages
 
 The publishing source is `main` → `/docs` under **Settings → Pages → Deploy from a branch**. Edit the site in `docs/` and keep asset URLs relative to the project path. The empty `.nojekyll` file keeps the static files unchanged.
@@ -24,6 +32,7 @@ With Node.js 20 or later, run the checks and generate a clean static release.
 node tests/check.mjs
 node tests/journey.cjs
 node tests/voyage.cjs
+node tests/relations.cjs
 node tools/build.mjs
 ```
 
@@ -57,7 +66,7 @@ Use `#paths` to open the lab directly or `#path=1100&heads=50` to load a specifi
 
 ## From the universe to a proof
 
-Choose **Enter universe** or open `#universe`. Drag to orbit, scroll or use the arrow keys to move between stages. The index searches the MSC2020 hierarchy and lets you follow classification references. These references indicate subject relationships. They do not encode proof dependencies. The positions of stars are illustrative.
+Choose **Enter universe** or open `#universe`. Drag to orbit, scroll or use the arrow keys to move between stages. The index searches the MSC2020 hierarchy and lets you follow classification references. These references indicate subject relationships. They do not encode proof dependencies. Each field contains one decorative point per entry.
 
 The first complete route connects 05A10 and 11B65. Choose an interior cell in rows 2 through 8, split words by any position, and select one word to see how deleting its distinguished bit gives a reversible map. **Full proof** gives the argument for arbitrary rows. Open `#proof` directly to reuse the current path lab count where possible.
 
