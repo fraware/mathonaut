@@ -942,3 +942,122 @@ progress::-webkit-progress-value {
   max-height: 62vh;
   border-radius: 18px;
 }
+#lab {
+  width: min(980px, 95vw);
+  max-width: 95vw;
+  max-height: 94dvh;
+  color: #f6f7ff;
+  --light: #ffce81;
+}
+.labGrid {
+  display: grid;
+  grid-template-columns: 1.26fr 1fr;
+  gap: 22px;
+  align-items: center;
+  font-size: 14px;
+}
+#lab button {
+  padding: 8px 12px;
+}
+#bits {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0;
+}
+#bits button {
+  flex: 1;
+  padding: 8px 0;
+  font: 18px monospace;
+}
+#bits button[aria-pressed="true"] {
+  color: #091628;
+  background: #ffcd79;
+}
+#lab svg {
+  display: block;
+  width: 100%;
+  text-anchor: middle;
+  font: 14px system-ui;
+}
+#bias {
+  min-width: 0;
+  flex: 1;
+}
+#labHint,
+#odds,
+#feedback {
+  color: #ffda92;
+}
+#chance {
+  color: #8debf4;
+}
+#feedback,
+#backFlight {
+  margin-top: 10px;
+}
+#savedState,
+.legend {
+  font-size: 11px;
+  color: #b1c6de;
+}
+.legend {
+  text-align: center;
+}
+#lab button:disabled {
+  opacity: 0.42;
+}
+#labFallback {
+  margin: 0 auto 16px;
+  display: block;
+}
+#list6 button {
+  padding: 9px 5px;
+}
+#list6 .path8 {
+  grid-column: 1/-1;
+  text-align: left;
+  justify-content: flex-start;
+  border-radius: 12px;
+  padding: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 740px) {
+  .labGrid {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: stretch;
+  }
+  #lab {
+    padding: 14px;
+  }
+  #lab h2 {
+    font-size: 23px;
+  }
+  #lab svg {
+    max-height: 32dvh;
+  }
+  #lab p {
+    margin: 8px 0;
+  }
+  #savedState {
+    font-size: 10px;
+  }
+  #lab .row {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 600px) {
+  #lab > .between {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  #lab > .between .row {
+    flex-direction: column;
+    gap: 5px;
+  }
+  #lab > .between button {
+    white-space: nowrap;
+    font-size: 11px;
+  }
+}

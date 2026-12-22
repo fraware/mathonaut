@@ -234,6 +234,7 @@ function beams(g, p, col, alpha) {
 function clear(g) {
   g.traverse((m) => {
     if (m.isInstancedMesh) m.dispose();
+    if (m.userData.ownMap) m.material?.map?.dispose();
     m.geometry?.dispose();
     m.material?.dispose();
   });
@@ -2088,12 +2089,34 @@ const finds = [
     2,
     "Each four-bit vertex sits in a layer according to its distance from 0000. Each edge flips one bit. A path must flip every differing bit, and flipping each once suffices. Choosing k bits from four gives 1, 4, 6, 4, 1 vertices in successive layers. The layout changes while all 32 edges survive.",
   ],
+  [
+    "Pascal",
+    "Combinatorics",
+    "#ffcc7c",
+    [27, -16, -15],
+    "Count of ones",
+    0,
+    4,
+    2,
+    "Each word traces one path. At a node, split the arriving words by their last bit. Adding the two parent counts produces Pascal’s triangle. The gold path is your word. The slider selects a total to compare.",
+  ],
+  [
+    "The Rain",
+    "Probability",
+    "#70f7df",
+    [29, -20, -32],
+    "Chance of heads",
+    0,
+    100,
+    50,
+    "A path with k heads in n independent tosses has probability pᵏ(1−p)ⁿ⁻ᵏ. Its binomial coefficient counts paths of equal weight. The bars show exact probabilities. The falling lights illustrate a sample. Gold marks the count in your word.",
+  ],
 ];
 const bodies = worlds.map((o) => o.root);
 const titles = W.map((w) => w[0]),
   freeColors = W.map((w) => w[2]);
 const nebula = group(freeSpace);
-for (let n = 0; n < 3; n++) {
+for (let n = 0; n < finds.length; n++) {
   let g = group(freeSpace),
     art = group(g),
     f = finds[n];
@@ -2149,11 +2172,114 @@ function ribbon(g, fn, col, width) {
   g.add(new T.Mesh(geom, new T.MeshBasicMaterial({ color: col })));
   mist(g, pts, col, width * 6, 0.52);
 }
+// Each lattice node collects paths with the same prefix length and Hamming weight.
+function pathSculpt(n, o, g, k) {
+  const { word } = PathLab.state,
+    length = word.length,
+    path = PathLab.trace(word);
+  if (n === 3) {
+    const at = (d, j) =>
+      V(
+        ((j - d / 2) * 4.4) / length,
+        1.9 - (3.8 * d) / length,
+        0.46 * s((pi * d) / length),
+      );
+    const rails = [],
+      gold = [];
+    for (let d = 0; d <= length; d++)
+      for (let j = 0; j <= d; j++) {
+        const p = at(d, j),
+          on = j === path[d],
+          focus = d === length && j === k;
+        if (d < length)
+          for (let bit = 0; bit <= 1; bit++) {
+            const q = at(d + 1, j + bit);
+            (on && j + bit === path[d + 1] ? gold : rails).push(p, q);
+          }
+        halo(
+          g,
+          p,
+          focus ? 0.85 : 0.43,
+          focus ? 0xffba57 : on ? 0xffbd63 : 0x42b1ed,
+          focus ? 0.95 : 0.43,
+        );
+        const tag = textTag(
+          g,
+          String(PathLab.choose(d, j)),
+          0.33,
+          p.clone().add(V(0, 0, 0.03)),
+          focus ? "#fffbd4" : on ? "#ffc05b" : "#bde5ff",
+        );
+        tag.userData.ownMap = true;
+      }
+    beams(g, rails, 0x68b8ff, 0.46);
+    beams(g, gold, 0xffd75a, 1);
+    let light = group(g);
+    jewel(light, V(), 0xffcb65, 0.046);
+    o.tick = (t) => {
+      let u = (t * 0.83) % length,
+        j = Math.floor(u);
+      light.position.copy(at(j, path[j])).lerp(at(j + 1, path[j + 1]), u - j);
+    };
+  } else {
+    // The height is the exact binomial mass. The falling stars are illustrative.
+    const x = (j) => ((j - length / 2) * 4.6) / length,
+      p = k / 100;
+    for (let j = 0; j <= length; j++) {
+      const h = 3.45 * PathLab.probability(length, j, p),
+        tint = j === path[length] ? 0xffbf55 : 0x67e3ef;
+      const foot = V(x(j), -1.6, 0),
+        tip = V(x(j), -1.6 + h, 0);
+      if (h > 1e-8) {
+        let bar = new T.Mesh(
+          new T.CylinderGeometry(0.13, 0.18, h, 24),
+          new T.MeshBasicMaterial({ ...additive, color: tint, opacity: 0.38 }),
+        );
+        bar.position.copy(foot).lerp(tip, 0.5);
+        g.add(bar);
+        jewel(g, tip, tint, 0.065);
+      }
+      let label = textTag(g, String(j), 0.34, foot.clone().add(V(0, -0.24, 0)));
+      label.userData.ownMap = true;
+    }
+    let drops = mist(
+      g,
+      series(640, () => V()),
+      0x9eefff,
+      0.078,
+      0.86,
+    );
+    drops.frustumCulled = false;
+    let paths = series(640, (_, i) => {
+      let a = [0];
+      for (let j = 0; j < length; j++) a.push(a[j] + Number(rand() < p));
+      return a;
+    });
+    o.tick = (t) => {
+      const pos = drops.geometry.attributes.position;
+      paths.forEach((a, i) => {
+        let f = (i / 640 + t * 0.23) % 1,
+          v = f * length,
+          j = Math.floor(v),
+          h = mix(a[j], a[j + 1], v - j);
+        pos.setXYZ(
+          i,
+          ((h - v * 0.5) * 4.6) / length,
+          2.1 - 3.7 * f,
+          -0.45 + 0.32 * s(i * 93 + f * pi),
+        );
+      });
+      pos.needsUpdate = true;
+    };
+  }
+}
+
 function sculpt(n) {
   let o = secrets[n],
     g = o.art,
     k = o.x;
   clear(g);
+  if (n >= 3) return pathSculpt(n, o, g, k);
   if (n === 0) {
     const curve = (u, v) =>
       V(
@@ -2240,11 +2366,18 @@ const unlockAt = {
   3: [1, 120, "Make three spokes at 120°"],
   6: [2, 90, "Turn the cube to 90°"],
 };
+let restoring = true;
+function recordJourney() {
+  if (!restoring) PathLab.record(visited, unlocked);
+}
 function reveal(i) {
   const gate = unlockAt[i];
   if (!gate || worlds[i].x !== gate[1] || unlocked.has(gate[0])) return;
-  let n = gate[0],
-    o = secrets[n];
+  openWorld(i, gate[0]);
+}
+function openWorld(i, n) {
+  if (unlocked.has(n)) return;
+  let o = secrets[n];
   unlocked.add(n);
   o.g.visible = true;
   o.source = i;
@@ -2290,14 +2423,45 @@ function reveal(i) {
     }
     a.needsUpdate = true;
   };
-  chime(660);
+  if (!restoring) chime(660);
+  recordJourney();
   if (pilot && pilot.focus === i) describe(i);
+}
+let previousLab;
+function syncLab() {
+  const state = PathLab.state,
+    n = state.word.length;
+  if (state.found) {
+    openWorld(6, 2);
+    finds[3][6] = n;
+    const oldFocus = secrets[3].x;
+    secrets[3].x = PathLab.trace(state.word)[n];
+    if (!unlocked.has(3)) openWorld(12, 3);
+    else if (
+      oldFocus !== secrets[3].x ||
+      previousLab?.word !== state.word ||
+      previousLab?.found !== state.found
+    )
+      sculpt(3);
+  }
+  if (state.predicted) {
+    secrets[4].x = state.percent;
+    if (!unlocked.has(4)) openWorld(13, 4);
+    else if (
+      previousLab?.word !== state.word ||
+      previousLab?.percent !== state.percent
+    )
+      sculpt(4);
+  }
+  previousLab = state;
+  if (pilot) describe(pilot.focus);
 }
 function describe(i) {
   let hidden = i >= 10,
     w = hidden ? finds[i - 10] : W[i],
     range = $("shape6"),
     g = unlockAt[i];
+  $("labNear").hidden = ![6, 12, 13, 14].includes(i);
   $("name6").textContent = titles[i];
   $("field6").textContent = w[1];
   document.body.style.setProperty("--light", freeColors[i]);
@@ -2311,21 +2475,27 @@ function describe(i) {
     (hidden ? w[4] : w[7]) +
     "   " +
     range.value +
-    ([1, 3, 4, 6, 9, 10].includes(i) ? "°" : i === 7 ? "%" : "");
+    ([1, 3, 4, 6, 9, 10].includes(i) ? "°" : i === 7 || i === 14 ? "%" : "");
   $("learn6").textContent = hidden ? "How it works" : "Explore";
   $("branch6").hidden = !(
     (g && unlocked.has(g[0])) ||
     hidden ||
     [8, 9, 2].includes(i)
   );
-  let dest = hidden
-    ? secrets[i - 10].source
-    : g
-      ? 10 + g[0]
-      : { 8: 9, 9: 7, 2: 6 }[i];
+  let dest =
+    i === 12 && unlocked.has(3)
+      ? 13
+      : i === 13 && unlocked.has(4)
+        ? 14
+        : hidden
+          ? secrets[i - 10].source
+          : g
+            ? 10 + g[0]
+            : { 8: 9, 9: 7, 2: 6 }[i];
   if (dest != null) {
     $("branch6").textContent = titles[dest] + " ↗";
-    $("branch6").onclick = () => glide(dest, true);
+    $("branch6").onclick = () =>
+      glide(dest, dest >= 10 && secrets[dest - 10].source === i);
   }
   $("message6").textContent = hidden
     ? [
@@ -2344,7 +2514,25 @@ function describe(i) {
         ? "Passage open  ·  " + titles[dest]
         : g[2]
       : W[i][5];
-  $("count6").textContent = "Atlas   " + visited.size + " / 13";
+  if (i >= 13) {
+    let state = PathLab.state,
+      n = state.word.length,
+      k = PathLab.trace(state.word)[n];
+    $("message6").textContent =
+      i === 13
+        ? PathLab.choose(n, +range.value) +
+          " paths with " +
+          range.value +
+          " ones · " +
+          state.word
+        : PathLab.number(PathLab.probability(n, k, +range.value / 100)) +
+          " chance of exactly " +
+          k +
+          (k === 1 ? " head in " : " heads in ") +
+          n +
+          " tosses";
+  }
+  $("count6").textContent = "Atlas   " + visited.size + " / " + bodies.length;
 }
 function selectBody(i) {
   pilot.focus = i;
@@ -2394,6 +2582,12 @@ function glide(i, through = false) {
     let source = bodies[secrets[i - 10].source].position;
     dir = b.clone().sub(source).normalize();
     dest.copy(b).addScaledVector(dir, -5.7);
+  }
+  if (i >= 13) {
+    dir = V(0, 0, -1).applyQuaternion(bodies[i].quaternion);
+    dest
+      .copy(b)
+      .addScaledVector(dir, -(mobile ? Math.max(8, 3.8 / cam.aspect) : 6.4));
   }
   const bend =
     through && i >= 10
@@ -2468,7 +2662,9 @@ function drift(dt) {
     }
     if (d < 7.2 && !visited.has(j)) {
       visited.add(j);
-      $("count6").textContent = "Atlas   " + visited.size + " / 13";
+      recordJourney();
+      $("count6").textContent =
+        "Atlas   " + visited.size + " / " + bodies.length;
       chime(220 + 22 * j);
     }
   }
@@ -2539,20 +2735,43 @@ const labels6 = titles.map((title, i) => {
 });
 $("free6").onclick = $("release6").onclick = enterFree;
 $("count6").onclick = () => {
-  dialog(
-    "Flight atlas",
-    '<p>Choose a bearing. Steer at any time to take over. Explore the String, Bloom and Fold for hidden paths.</p><div id="list6"></div>',
-  );
-  bodies.forEach((g, i) => {
+  dialog("Flight atlas", '<p id="log8"></p><div id="list6"></div>');
+  $("log8").textContent =
+    visited.size +
+    " of " +
+    bodies.length +
+    " worlds visited · " +
+    (PathLab.state.persistent ? "saved on this device" : "session only");
+  const add = (name, action, col, path = false) => {
     let b = document.createElement("button");
-    b.textContent =
-      (visited.has(i) ? "✓  " : "") +
-      (g.visible
-        ? titles[i]
-        : ["?   Center pluck", "?   Three spokes", "?   Quarter turn"][i - 10]);
-    b.style.color = freeColors[i];
-    b.onclick = () => glide(g.visible ? i : [7, 3, 6][i - 10]);
+    b.textContent = name;
+    b.style.color = col;
+    b.onclick = action;
+    if (path) b.className = "path8";
     $("list6").append(b);
+  };
+  for (let [i, j, condition] of [
+    [7, 10, "Center pluck"],
+    [3, 11, "Three spokes"],
+    [6, 12, "Quarter turn"],
+    [12, 13, "Two ones in four bits"],
+    [13, 14, "Count five-bit paths"],
+  ]) {
+    const ready = bodies[j].visible;
+    add(
+      titles[i] + " → " + (ready ? titles[j] : "?") + " · " + condition,
+      () => (ready ? glide(j) : i >= 12 ? PathLab.open() : glide(i)),
+      ready ? freeColors[j] : "#bccae1",
+      true,
+    );
+  }
+  bodies.forEach((g, i) => {
+    if (g.visible)
+      add(
+        (visited.has(i) ? "✓  " : "") + titles[i],
+        () => glide(i),
+        freeColors[i],
+      );
   });
 };
 $("learn6").onclick = () => {
@@ -2574,6 +2793,10 @@ $("shape6").oninput = (e) => {
     change(v);
     reveal(i);
   } else {
+    if (i === 14) {
+      PathLab.setBias(v);
+      previousLab = PathLab.state;
+    }
     secrets[i - 10].x = v;
     sculpt(i - 10);
     chime(220 + v * 1.3);
@@ -2890,7 +3113,7 @@ $("text").onclick = (e) => {
 $("help").onclick = () =>
   dialog(
     "Flight controls",
-    "<p>G enters free flight. Drag or use arrows to turn, W S for thrust, A D sideways, Q E for local down or up, Z X to roll, Shift to boost. Space brakes. F approaches the selected world. A gold arrow points to your selection. Each u is a scene unit. The atlas counts worlds reached within 7.2 units in free flight. Discoveries last until reload. Pause freezes the models while you fly.</p><p>Press F outside free flight to fly continuously or stop to explore. Drag to steer. Right-drag to look around and Recenter to face forward. Use W or S for thrust or reverse, and A D Q E to move sideways or vertically. Scroll to move in small steps. The speed slider works in either direction. Space pauses. The colored passages are decorative curves connecting the models.</p><p>Drag the sky to look around. Scroll to move. Fly with W A S D and use Q E to descend or rise. Use the arrow keys to turn, or + and − on a phone. Click a world to investigate it.</p><p>Drag a form sideways to change it, or drag an empty part of the sky to orbit. In The Web, move individual stars. Scroll closer to dive. Inside, drag to look around and scrub your flight position to pause.</p><p>Press Space to dive or pull back, N to travel onward and Escape to return to the sky. R recenters the sky. H hides or restores the controls. Sound is optional. The guided flight moves automatically until you take control.</p><p>All ten experiments run locally. The sky, colors and distances are artistic choices. Three.js is distributed under the MIT license included in this file.</p>",
+    "<p>G enters free flight. Drag or use arrows to turn, W S for thrust, A D sideways, Q E for local down or up, Z X to roll, Shift to boost. Space brakes. F approaches the selected world. A gold arrow points to your selection. Each u is a scene unit. The atlas counts worlds reached within 7.2 units in free flight. The atlas stores progress locally when storage is available. Pause freezes the models while you fly.</p><p>Press F outside free flight to fly continuously or stop to explore. Drag to steer. Right-drag to look around and Recenter to face forward. Use W or S for thrust or reverse, and A D Q E to move sideways or vertically. Scroll to move in small steps. The speed slider works in either direction. Space pauses. The colored passages are decorative curves connecting the models.</p><p>Drag the sky to look around. Scroll to move. Fly with W A S D and use Q E to descend or rise. Use the arrow keys to turn, or + and − on a phone. Click a world to investigate it.</p><p>Drag a form sideways to change it, or drag an empty part of the sky to orbit. In The Web, move individual stars. Scroll closer to dive. Inside, drag to look around and scrub your flight position to pause.</p><p>Press Space to dive or pull back, N to travel onward and Escape to return to the sky. R recenters the sky. H hides or restores the controls. Sound is optional. The guided flight moves automatically until you take control.</p><p>All experiments run locally. The sky, colors and distances are artistic choices. Three.js is distributed under the MIT license included in this file.</p>",
   );
 $("close").onclick = () => $("modal").close();
 const ray = new T.Raycaster(),
@@ -3234,7 +3457,7 @@ window.onblur = () => {
 };
 function frame() {
   let dt = Math.min(0.14, clock.getDelta()),
-    modal = $("modal").open;
+    modal = $("modal").open || $("lab").open;
   if (!stopped && !modal) time += dt;
   tick.value = time;
   if (pilot) {
@@ -3337,5 +3560,19 @@ function frame() {
   render.render(scene, cam);
   requestAnimationFrame(frame);
 }
+$("lab").addEventListener("close", () => {
+  keys.clear();
+  held = null;
+  walk = 0;
+  if (pilot) pilot.thrust = 0;
+});
+PathLab.bind((i) => {
+  if (!pilot) enterFree();
+  if (pilot) glide(i);
+}, syncLab);
+for (let n of PathLab.state.gates) openWorld([7, 3, 6][n], n);
+syncLab();
+for (let i of PathLab.state.visits) if (bodies[i].visible) visited.add(i);
+restoring = false;
 ui();
 frame();

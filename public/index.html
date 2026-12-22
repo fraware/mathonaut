@@ -8,7 +8,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <meta
     name="description"
-    content="Fly through 13 mathematical worlds. Pluck a string, rotate a hypercube and discover hidden paths through symmetry, sound and geometry."
+    content="Fly through 15 mathematical worlds. Pluck a string, rotate a hypercube and discover hidden paths through symmetry, sound and geometry."
   /><link rel="stylesheet" href="./atlas.css" />
   <canvas
     id="sky"
@@ -63,6 +63,7 @@
     <div id="home">
       <div class="row">
         <button class="primary" id="free6">Free flight ↗</button
+        ><button id="labOpen">Path lab</button
         ><button id="launch">Throughline</button
         ><button id="start">Pluck a string</button
         ><button id="tour">Guided flight</button>
@@ -91,7 +92,8 @@
           ><input id="shape6" type="range" />
           <div id="message6"></div>
           <div class="row">
-            <button id="snap6" hidden></button><button id="learn6"></button
+            <button id="labNear" hidden>Path lab</button
+            ><button id="snap6" hidden></button><button id="learn6"></button
             ><button class="primary" id="branch6"></button>
           </div>
         </section>
@@ -184,7 +186,8 @@
       Interactive flight needs WebGL. Enable graphics acceleration or watch this
       short flight with a musical soundtrack.
     </p>
-    <video
+    <button id="labFallback" class="primary">Play the path lab</button
+    ><video
       controls
       playsinline
       preload="none"
@@ -192,6 +195,60 @@
       aria-label="Flight from the String through Overtones"
     ></video>
   </section>
+  <dialog id="lab" aria-labelledby="labTitle">
+    <div class="between">
+      <div>
+        <div class="cap">Geometry · Counting · Chance</div>
+        <h2 id="labTitle">One path, three questions</h2>
+      </div>
+      <div class="row">
+        <button id="link8">Copy link</button
+        ><button id="labClose">Close</button>
+      </div>
+    </div>
+    <div class="labGrid">
+      <div>
+        <svg id="lattice" role="img"></svg>
+        <div class="legend">
+          Heads per sequence &nbsp; · &nbsp; bar height gives probability
+        </div>
+      </div>
+      <div>
+        <p>
+          Flip a bit. Each 1 moves right and counts as heads. Each 0 moves left
+          and counts as tails.
+        </p>
+        <div id="bits"></div>
+        <div class="row">
+          <button id="less">− Bit</button><button id="more">+ Bit</button
+          ><small id="savedState"></small>
+        </div>
+        <p id="summary" aria-live="polite"></p>
+        <label for="bias"
+          >Chance of heads per independent toss &nbsp;<b id="odds"></b
+        ></label>
+        <div class="row">
+          <input type="range" min="0" max="100" step="1" id="bias" /><button
+            id="fair"
+          >
+            Fair
+          </button>
+        </div>
+        <strong id="chance" aria-live="polite"></strong>
+        <p id="proof"></p>
+        <div id="labHint"></div>
+        <div id="challenge">
+          <p>How many five-bit words contain exactly two ones?</p>
+          <div id="answers" class="row">
+            <button>6</button><button>10</button><button>20</button>
+          </div>
+        </div>
+        <div id="feedback" aria-live="polite"></div>
+        <button class="primary" id="backFlight" hidden></button>
+      </div>
+    </div>
+  </dialog>
+  <script src="./paths.js"></script>
   <script src="./vendor/three.min.js"></script>
   <script src="./atlas.js"></script>
 </html>
