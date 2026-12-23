@@ -1,6 +1,25 @@
 // The same destinations remain available from every 3D view.
 (() => {
   const byId = (id) => document.getElementById(id);
+  // Keep the map and lab usable even if the optional 3D engine cannot start.
+  // Offer the 2D journey if downloading the optional renderer takes a while.
+  const loading = setTimeout(() => {
+    byId("error").hidden = false;
+  }, 1800);
+  import("./atlas.js")
+    .then(() => {
+      clearTimeout(loading);
+      byId("error").hidden = true;
+      byId("hud").hidden = false;
+    })
+    .catch((error) => {
+      clearTimeout(loading);
+      byId("flightStatus").textContent =
+        "3D flight is unavailable. It requires WebGL and the 3D library.";
+      byId("sky").hidden = true;
+      byId("error").hidden = false;
+      console.warn("3D flight is unavailable", error);
+    });
   const directory = byId("directory");
   byId("explore").onclick = () => {
     const flying = !byId("pilot6").hidden;

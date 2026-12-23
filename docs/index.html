@@ -8,14 +8,18 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <meta
     name="description"
-    content="Fly through 15 mathematical worlds. Pluck a string, rotate a hypercube and discover hidden paths through symmetry, sound and geometry."
+    content="Explore 63 fields of mathematics, interact with 3D models and follow a counting problem from Pascal’s triangle to an open question."
   /><link rel="stylesheet" href="./atlas.css" />
   <canvas
     id="sky"
     aria-label="Three dimensional mathematical universe. Choose Explore and Model library to navigate by keyboard."
   ></canvas>
+  <noscript
+    >Mathonaut requires JavaScript to display the interactive models and
+    map.</noscript
+  >
   <div id="v"></div>
-  <div id="hud">
+  <div id="hud" hidden>
     <header>
       <div class="logo">
         <svg viewBox="0 0 40 40" fill="none" stroke="#f8eaca">
@@ -203,8 +207,8 @@
     <h1>Mathonaut</h1>
     <p>
       Explore mathematics through interactive models. Follow a counting problem
-      from the subject map to an open question. This browser needs WebGL for 3D
-      flight.
+      from the subject map to an open question.
+      <span id="flightStatus" role="status">3D flight is loading.</span>
     </p>
     <button id="goFallback" class="primary">Start on the map →</button
     ><button id="labFallback" class="primary">Path lab</button
@@ -282,6 +286,10 @@
       <select id="stops" aria-label="Choose a step in the journey"></select>
       <button id="vIndex">Search</button>
     </div>
+    <div id="loadState" hidden>
+      <p id="loadMessage" role="status"></p>
+      <button id="vRetry" hidden>Try again</button>
+    </div>
     <div id="skyNote"></div>
     <div id="routeStrip" hidden></div>
     <div id="deck">
@@ -314,7 +322,6 @@
   <link rel="stylesheet" href="./interface.css" />
   <script src="./voyage.js"></script>
   <script src="./vendor/three.min.js"></script>
-  <script src="./atlas.js"></script>
 
   <script src="./interface.js"></script>
 </html>

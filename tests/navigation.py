@@ -44,6 +44,34 @@ def check(page, base):
     assert not errors, errors
 
 
+def check_recovery(page, base):
+    """Simulate missing 3D assets, one failed index load and edge-count links."""
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/vendor/three.min.js", lambda route: route.abort())
+    page.route("**/msc.json", lambda route: route.abort(), times=1)
+    page.goto(base + "#frontier")
+    page.wait_for_selector("#vRetry")
+    assert page.locator("#vIndex").is_disabled()
+    page.keyboard.press("ArrowRight")
+    page.click("#vRetry")
+    page.wait_for_function("document.querySelector('#vTitle').innerText.includes('3003')")
+    page.click("#vExit")
+    page.wait_for_selector("#goFallback")
+    for fragment, expected in [
+        ("0000&heads=0", "1 = 1 + 0"),
+        ("11111&heads=100", "1 = 0 + 1"),
+        ("11000&heads=50", "10 = 6 + 4"),
+    ]:
+        page.goto(base + "#path=" + fragment)
+        page.click("#goProof")
+        assert page.inner_text("#vTitle") == expected
+        page.click("#vNext")
+        assert page.input_value("#stops") == "4"
+        page.click("#vExit")
+    assert not errors, errors
+
+
 if __name__ == "__main__":
     with sync_playwright() as runtime:
         browser = runtime.chromium.launch(
@@ -57,4 +85,7 @@ if __name__ == "__main__":
             check(tab, os.getenv("MATHONAUT_URL", "http://127.0.0.1:8000/"))
             tab.close()
             print(f"Passed navigation at {width} × {height}", flush=True)
+        tab = browser.new_page(reduced_motion="reduce")
+        check_recovery(tab, os.getenv("MATHONAUT_URL", "http://127.0.0.1:8000/"))
+        print("Passed fallback, retry and boundary path checks")
         browser.close()

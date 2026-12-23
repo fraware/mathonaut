@@ -389,3 +389,18 @@ header {
     line-height: 1.42;
   }
 }
+#loadState {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(90%, 400px);
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+#error,
+noscript {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+}

@@ -18,7 +18,7 @@ assert.equal(references, 3114);
 assert.ok(entries["05A10"][1].includes("11B65"));
 let cases = 0;
 for (let n = 2; n <= 8; n++)
-  for (let k = 1; k < n; k++)
+  for (let k = 0; k <= n; k++)
     for (let j = 0; j < n; j++) {
       const groups = partition(n, k, j);
       assert.equal(new Set(groups.flat()).size, choose(n, k));

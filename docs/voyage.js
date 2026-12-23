@@ -57,6 +57,7 @@ if (typeof document !== "undefined")
       fields = [],
       selected = "05-XX",
       busy,
+      launchId = 0,
       stage = 0,
       z = 0,
       turn = 0,
@@ -608,7 +609,7 @@ if (typeof document !== "undefined")
         const colour = b ? ice : gold,
           X = cx + (b ? 1 : -1) * spread;
         let cols = Math.max(1, Math.ceil(Math.sqrt(g.length * 0.63))),
-          rows = Math.ceil(g.length / cols);
+          rows = Math.max(1, Math.ceil(g.length / cols));
         let dx = Math.min(115, (spread * 1.86) / cols),
           dy = Math.min(40, (radius * 1.41) / rows);
         const phase = slow ? 1 : clamp((clock - markTime) * 1.4, 0, 1);
@@ -898,7 +899,7 @@ if (typeof document !== "undefined")
         markTime += Math.min(1.7, Math.abs(stage - z) * 0.73);
       }
       if (stage === 4) {
-        target = C(n, k);
+        target = C(n, k) === 1 ? 3003 : C(n, k);
         solutions = occurrences(target);
         mirror = false;
         chosenPair = 0;
@@ -938,7 +939,7 @@ if (typeof document !== "undefined")
         "Explore field →",
         "Pascal’s triangle →",
         "See the proof →",
-        "Find " + C(n, k) + " →",
+        C(n, k) === 1 ? "Find 3003 →" : "Find " + C(n, k) + " →",
         "Return to map",
       ][stage];
       el("vInfo").textContent = [
@@ -1051,11 +1052,13 @@ if (typeof document !== "undefined")
         cap.textContent = "Mathonaut   /   Counting paths";
         title.textContent = "Why does " + C(n, k) + " appear here?";
         body.textContent =
-          "Pick " +
-          k +
-          " positions out of " +
-          n +
-          ". Each path has one last step. Add the counts from the two points above to get the total.";
+          C(n, k) === 1
+            ? "An edge point has just one parent. Every step must go in the same direction. Select an interior number to compare."
+            : "Pick " +
+              k +
+              " positions out of " +
+              n +
+              ". Each path has one last step. Add the counts from the two points above to get the total.";
         note.textContent =
           "Select a number between the edges. Its two parents light up.";
         control("Path lab ↗", () => {
@@ -1121,7 +1124,9 @@ if (typeof document !== "undefined")
             ". Insert " +
             focusWord[bit] +
             " there to undo the step."
-          : `Each path has ${n} steps. Exactly ${k} ${k === 1 ? "is" : "are"} marked 1. At position ${bit + 1}, every path has either 0 or 1. The two groups never overlap, so their counts add up.`;
+          : C(n, k) === 1
+            ? `There is only one path. All ${n} digits are ${k === 0 ? "0" : "1"}, so the other group is empty. The number 1 occurs in every row. The open question concerns numbers above 1.`
+            : `Each path has ${n} steps. Exactly ${k} ${k === 1 ? "is" : "are"} marked 1. At position ${bit + 1}, every path has either 0 or 1. The two groups never overlap, so their counts add up.`;
         note.textContent =
           "Each string of digits represents a path. Select one to remove a digit.";
         for (let i = 0; i < n; i++)
@@ -1276,7 +1281,7 @@ if (typeof document !== "undefined")
       if (stage === 3)
         pane(
           "A proof for every row",
-          '<p>Let n ≥ 2 and 1 ≤ k &lt; n. Write C(n,k) for the number of k-element subsets of n labeled positions. Mark membership with ones in a binary word.</p><h3>1 · Partition</h3><p>Fix any position. Its bit is either zero or one. These cases are disjoint and exhaust all words with k ones.</p><h3>2 · Remove and recover</h3><p>Delete the chosen zero. What remains is a word of length n − 1 with k ones. Reinsertion at that fixed position is its inverse. For the other group, deleting a one gives the same bijection with words containing k − 1 ones.</p><h3>3 · Add the counts</h3><p class="formula">C(n,k) = C(n−1,k) + C(n−1,k−1)</p><p>The argument uses no special property of the position or of the displayed row. Every choice of the split works. ∎</p>',
+          '<p>At either edge, all steps go the same way. The empty group contributes zero, using C(n,k) = 0 outside 0 ≤ k ≤ n.</p><p>Let n ≥ 2 and 1 ≤ k &lt; n. Write C(n,k) for the number of k-element subsets of n labeled positions. Mark membership with ones in a binary word.</p><h3>1 · Partition</h3><p>Fix any position. Its bit is either zero or one. These cases are disjoint and exhaust all words with k ones.</p><h3>2 · Remove and recover</h3><p>Delete the chosen zero. What remains is a word of length n − 1 with k ones. Reinsertion at that fixed position is its inverse. For the other group, deleting a one gives the same bijection with words containing k − 1 ones.</p><h3>3 · Add the counts</h3><p class="formula">C(n,k) = C(n−1,k) + C(n−1,k−1)</p><p>The argument uses no special property of the position or of the displayed row. Every choice of the split works. ∎</p>',
         );
       if (stage === 4)
         pane(
@@ -1292,37 +1297,60 @@ if (typeof document !== "undefined")
           chooseTopic("20C15"),
         );
     }
-    async function launch(start = 0) {
+    function setLoading(message, failed = false) {
+      const loading = Boolean(message);
+      el("loadState").hidden = !loading;
+      el("loadMessage").textContent = message;
+      el("vRetry").hidden = !failed;
+      for (const id of ["stops", "vIndex", "vNext", "vMore", "vAuto", "vInfo"])
+        el(id).disabled = loading;
+      el("deck").hidden = loading;
+      cv.inert = loading;
+    }
+    async function launch(start = 0, variant = "") {
+      const request = ++launchId;
       if (el("lab").open) el("lab").close();
       if (!box.open) box.showModal();
-      try {
-        if (!index) {
+      if (!index) {
+        setLoading("Loading the subject map…");
+        try {
           busy ??= fetch("./msc.json").then((r) => {
             if (!r.ok) throw Error();
             return r.json();
           });
-          index = await busy;
-          records = index.entries;
+          const data = await busy;
+          if (request !== launchId || !box.open) return;
+          records = data.entries;
+          index = data;
           buildMap();
+        } catch {
+          if (request !== launchId) return;
+          busy = null;
+          index = null;
+          setLoading(
+            "The subject map could not load. Check your connection and try again.",
+            true,
+          );
+          el("vRetry").onclick = () => launch(start, variant);
+          return;
         }
-      } catch {
-        busy = null;
-        el("skyNote").textContent =
-          "The index could not load. Check the connection and reopen this journey.";
-        return;
       }
-      const word = PathLab.state.word,
-        ones = PathLab.trace(word).at(-1);
-      if (ones && ones < word.length) {
-        n = word.length;
-        k = ones;
-        bit = n - 1;
-      }
+      setLoading("");
+      const word = PathLab.state.word;
+      n = word.length;
+      k = PathLab.trace(word).at(-1);
+      bit = n - 1;
       if (start === 0) {
         selected = "05-XX";
         updatePoints();
       }
       go(start);
+      if (variant === "connections") navigate("18-XX", "60-XX");
+      if (variant === "dependencies") {
+        depMode = true;
+        panel();
+      }
+      if (variant === "frontier") setTarget(3003);
       z = start;
       prev = performance.now();
       cancelAnimationFrame(raf);
@@ -1399,6 +1427,7 @@ if (typeof document !== "undefined")
     cv.onpointercancel = () => (drag = null);
     let lastWheel = 0;
     cv.onwheel = (e) => {
+      if (!index) return;
       e.preventDefault();
       if (
         !moving &&
@@ -1411,6 +1440,7 @@ if (typeof document !== "undefined")
     };
     box.addEventListener("keydown", (e) => {
       e.stopPropagation();
+      if (!index) return;
       if (e.key === "Escape" && !el("vPane").hidden) {
         e.preventDefault();
         el("vClose").click();
@@ -1435,20 +1465,18 @@ if (typeof document !== "undefined")
       auto = false;
     };
     function deep() {
-      if (location.hash === "#connections")
-        launch().then(() => {
-          if (graph) navigate("18-XX", "60-XX");
-        });
-      if (location.hash === "#dependencies")
-        launch(3).then(() => {
-          if (graph) {
-            depMode = true;
-            panel();
-          }
-        });
-      if (location.hash === "#universe") launch();
-      if (location.hash === "#proof") launch(3);
-      if (location.hash === "#frontier") launch(4).then(() => setTarget(3003));
+      switch (location.hash) {
+        case "#universe":
+          return launch();
+        case "#proof":
+          return launch(3);
+        case "#connections":
+          return launch(0, "connections");
+        case "#dependencies":
+          return launch(3, "dependencies");
+        case "#frontier":
+          return launch(4, "frontier");
+      }
     }
     window.addEventListener("load", deep);
     window.addEventListener("hashchange", deep);

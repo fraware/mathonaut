@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { Script, runInNewContext } from "node:vm";
 const code = readFileSync("docs/atlas.js", "utf8");
 new Script(code);
+const startup = readFileSync("docs/interface.js", "utf8");
+new Script(startup);
+for (const [, file] of startup.matchAll(/import\("\.\/([^"]+)"\)/g))
+  assert.ok(existsSync("docs/" + file), file);
 const page = readFileSync("docs/index.html", "utf8");
 for (const [, file] of page.matchAll(/(?:src|href)="\.\/([^"]+)"/g))
   assert.ok(existsSync("docs/" + file), file);

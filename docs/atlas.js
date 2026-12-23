@@ -6,20 +6,12 @@ const $ = (s) => document.getElementById(s),
   s = Math.sin,
   c = Math.cos;
 const canvas = $("sky");
-let render;
-try {
-  render = new T.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: false,
-    powerPreference: "high-performance",
-  });
-} catch (e) {
-  $("hud").hidden = true;
-  $("sky").hidden = true;
-  $("error").hidden = false;
-  throw e;
-}
+const render = new T.WebGLRenderer({
+  canvas,
+  antialias: true,
+  alpha: false,
+  powerPreference: "high-performance",
+});
 let seed = 5345;
 const rand = () =>
   (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -2769,7 +2761,7 @@ function bearing() {
       v.z < 1 &&
       x > 62 &&
       x < innerWidth - 62 &&
-      y > 80 &&
+      y > (innerHeight <= 500 ? 80 : innerHeight * 0.14 + 48) &&
       y < innerHeight - 172 &&
       !used.some(([a, b]) => Math.abs(a - x) < 115 && Math.abs(b - y) < 40);
     el.hidden = !show;
